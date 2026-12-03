@@ -13,6 +13,7 @@ import { fetchMissingLogs, processBlock, type StreamState } from "./block";
 import { CHAIN, SERVICE_REGISTRY } from "./constants";
 import { EntityCache } from "./entityCache";
 import type { Ctx } from "./handlers";
+import { processPrometheus } from "./metrics";
 import { BLOCK_RANGE, buildDataSource } from "./processor";
 import { assertArchiveRpc, ChainReader, transport } from "./rpc";
 import { cuttingSource, serviceIdFromKey, type CutState, type Tracked } from "./sources";
@@ -65,6 +66,7 @@ function lazySource(db: TrackingDatabase, cut: CutState, liveFrom: number | unde
 }
 
 let archiveChecked: Promise<void> | undefined;
+const prometheus = processPrometheus();
 
 async function runOnce(): Promise<boolean> {
   const cut: CutState = { cut: false };
@@ -84,7 +86,7 @@ async function runOnce(): Promise<boolean> {
       );
     }
     await cache.flush();
-  });
+  }, { prometheus });
   try {
     await processor.run();
   } finally {
