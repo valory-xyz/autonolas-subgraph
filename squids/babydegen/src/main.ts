@@ -4,6 +4,7 @@
 // from the block after it. Handler semantics live in handlers.ts/block.ts.
 
 import "dotenv/config";
+import { Processor } from "@subsquid/batch-processor";
 import { augmentBlock } from "@subsquid/evm-objects";
 import { createLogger } from "@subsquid/logger";
 import { TypeormDatabase } from "@subsquid/typeorm-store";
@@ -12,7 +13,7 @@ import { fetchMissingLogs, processBlock, type StreamState } from "./block";
 import { CHAIN, SERVICE_REGISTRY } from "./constants";
 import { EntityCache } from "./entityCache";
 import type { Ctx } from "./handlers";
-import { processorFactory } from "./metrics";
+import { processPrometheus } from "./metrics";
 import { BLOCK_RANGE, buildDataSource } from "./processor";
 import { assertArchiveRpc, ChainReader, transport } from "./rpc";
 import { cuttingSource, serviceIdFromKey, type CutState, type Tracked } from "./sources";
@@ -65,14 +66,13 @@ function lazySource(db: TrackingDatabase, cut: CutState, liveFrom: number | unde
 }
 
 let archiveChecked: Promise<void> | undefined;
-// One metrics server shared by every run (a per-run server would hit EADDRINUSE).
-const newProcessor = processorFactory();
+const prometheus = processPrometheus();
 
 async function runOnce(): Promise<boolean> {
   const cut: CutState = { cut: false };
   const db = new TrackingDatabase({ supportHotBlocks: true, isolationLevel: "READ COMMITTED" });
   let stream: StreamState | undefined;
-  const processor = newProcessor(lazySource(db, cut, BLOCK_RANGE.to === undefined ? Number(await chain.blockNumber()) : undefined), db, async (ctx) => {
+  const processor = new Processor(lazySource(db, cut, BLOCK_RANGE.to === undefined ? Number(await chain.blockNumber()) : undefined), db, async (ctx) => {
     archiveChecked ??= assertArchiveRpc(chain, SERVICE_REGISTRY, CHAIN.startBlock);
     await archiveChecked;
     stream ??= { serviceSafes: new Set(db.tracked!.serviceSafes), safeHosts: new Set(db.tracked!.safeHosts) };
@@ -86,7 +86,7 @@ async function runOnce(): Promise<boolean> {
       );
     }
     await cache.flush();
-  });
+  }, { prometheus });
   try {
     await processor.run();
   } finally {
