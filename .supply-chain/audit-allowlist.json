@@ -1053,6 +1053,96 @@
       "reason": "Build-time only (yarn trees: root and subgraphs/*). Memory exhaustion when an array schema without a length limit validates an oversized untrusted array. Fixed only in 4.6.6; zod is reached via @graphprotocol/graph-cli > web3-eth-abi > web3-validator 2.0.6, which pins zod ^3.21.4 (3.25.76 installed, 3.24.4 in service-registry), so no in-range fix exists. Not reachable here: graph-cli runs only in local and CI builds and deploys, and validates this repo's own ABIs and manifests, never untrusted input; the deployed subgraphs are WASM and don't ship zod. Re-review when graph-cli moves to a web3-validator that accepts zod >=4.6.6.",
       "added": "2026-10-26",
       "review": "2026-11-25"
+    },
+    {
+      "id": 1251100,
+      "ghsa": "GHSA-mhqm-9wj8-w7r4",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar symlink containment bypass via nested symlink + \"..\" (lexical linkpath check). Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
+      "added": "2026-12-03",
+      "review": "2027-01-02"
+    },
+    {
+      "id": 1251102,
+      "ghsa": "GHSA-hqgx-p3r3-2cfg",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar symlink extraction escapes the extraction directory via a backslash separator differential. Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
+      "added": "2026-12-03",
+      "review": "2027-01-02"
+    },
+    {
+      "id": 1251103,
+      "ghsa": "GHSA-gvrf-jx37-rjv5",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar lexical symlink linkpath escape check lets \"..\" after an in-archive symlink write outside the extraction directory. Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
+      "added": "2026-12-03",
+      "review": "2027-01-02"
+    },
+    {
+      "id": 1251110,
+      "ghsa": "GHSA-wpwg-r92p-fjjh",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar incomplete NUL-byte truncation in ustar/GNU/PAX names causes name differentials and async crashes. Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
+      "added": "2026-12-03",
+      "review": "2027-01-02"
+    },
+    {
+      "id": 1251112,
+      "ghsa": "GHSA-qv2w-fc3h-pm27",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar archive framing differential from PAX size applied to GNU/PAX meta entries. Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
+      "added": "2026-12-03",
+      "review": "2027-01-02"
+    },
+    {
+      "id": 1251114,
+      "ghsa": "GHSA-mpg7-vg3p-wc3m",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar newline injection in PAX extended-header records enables entry-attribute forgery. Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
+      "added": "2026-12-03",
+      "review": "2027-01-02"
+    },
+    {
+      "id": 1251115,
+      "ghsa": "GHSA-ffhw-4r4q-5cwv",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar global PAX extended header injects an attacker-controlled linkpath, bypassing strict-mode validation. Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
+      "added": "2026-12-03",
+      "review": "2027-01-02"
+    },
+    {
+      "id": 1251116,
+      "ghsa": "GHSA-7c32-79xj-j3jp",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar small archive exhausts memory/CPU through path-reservation bookkeeping. Fixed only in tar >=8.0.2, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
+      "added": "2026-12-03",
+      "review": "2027-01-02"
+    },
+    {
+      "id": 1251319,
+      "ghsa": "GHSA-xm6h-2993-3ch9",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar PathReservations.getDirs() quadratic memory amplification via deep symlink linkpaths. Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
+      "added": "2026-12-03",
+      "review": "2027-01-02"
+    },
+    {
+      "id": 1251320,
+      "ghsa": "GHSA-9hmx-4f52-v64x",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar decompression buffered in memory without backpressure; zero-size entries queue without bound. Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
+      "added": "2026-12-03",
+      "review": "2027-01-02"
     }
   ]
 }

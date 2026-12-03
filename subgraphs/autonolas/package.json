@@ -22,9 +22,12 @@
     "**/@float-capital/float-subgraph-uncrashable/js-yaml": "4.3.2",
     "**/@graphprotocol/graph-cli/js-yaml": "3.15.2",
     "axios": "1.18.0",
+    "**/password-prompt/cross-spawn": "6.0.7",
+    "cross-spawn": "7.1.2",
     "immutable": "5.1.8",
     "nanoid": "5.1.11",
     "**/ipfs-unixfs/protobufjs": "6.11.6",
-    "tmp": "0.2.7"
+    "tmp": "0.2.7",
+    "ws": "7.5.14"
   }
 }
