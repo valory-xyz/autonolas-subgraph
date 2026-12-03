@@ -1,6 +1,8 @@
 import { Processor } from "@subsquid/batch-processor";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { ProcessPrometheus, processPrometheus } from "../src/metrics";
+import { ProcessPrometheus, processorFactory, processPrometheus } from "../src/metrics";
 
 type Block = { header: { number: number; hash: string } };
 const block = (n: number): Block => ({ header: { number: n, hash: `0x${n.toString(16).padStart(8, "0")}` } });
@@ -58,5 +60,20 @@ describe("process-wide Prometheus server", () => {
     expect(processPrometheus({ PROMETHEUS_PORT: "" })).toBeUndefined();
     expect(processPrometheus({ PROMETHEUS_PORT: "3000" })).toBeInstanceOf(ProcessPrometheus);
     expect(processPrometheus({ PROCESSOR_PROMETHEUS_PORT: "3000" })).toBeInstanceOf(ProcessPrometheus);
+  });
+
+  it("is passed to every Processor run main.ts builds", () => {
+    const prometheusOf = (p: unknown) => (p as { opts?: { prometheus?: unknown } }).opts?.prometheus;
+    const newProcessor = processorFactory({ PROMETHEUS_PORT: "3000" });
+    const first = prometheusOf(newProcessor(source(5), memoryDb(), async () => {}));
+    expect(first).toBeInstanceOf(ProcessPrometheus);
+    expect(prometheusOf(newProcessor(source(9), memoryDb(), async () => {}))).toBe(first);
+    expect(prometheusOf(processorFactory({})(source(5), memoryDb(), async () => {}))).toBeUndefined();
+
+    // main.ts must build its runs through the factory, not `new Processor(...)` (which would drop the shared server).
+    const main = readFileSync(join(__dirname, "../src/main.ts"), "utf8");
+    expect(main).toMatch(/=\s*processorFactory\(\)/);
+    expect(main).toMatch(/newProcessor\(/);
+    expect(main).not.toMatch(/new Processor\b/);
   });
 });
