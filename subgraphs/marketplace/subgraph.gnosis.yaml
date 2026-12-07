@@ -1,11 +1,12 @@
 specVersion: 1.2.0
-# v6.4.1 recovery graft from marketplace-gnosis-v6_4_0, stopped at 41,644,043.
-# Block = head - 250 (graph-node's default reorg threshold); must stay >= the
-# base's earliest retained block (prune: 300). Keep the base paused until the
-# copy completes.
+# v6.4.1 recovery graft from marketplace-gnosis-v6_4_0: head 41,644,037, failed
+# at 41,644,043. Block = head - 250 (graph-node's default reorg threshold); must
+# stay >= the base's earliest retained block (prune: 300). Keep the base paused
+# until the copy completes, and clear its duplicate pending file data sources
+# first (they are copied).
 graft:
   base: QmU5eadudVqQoize55CeR1EARiW8ZkFj2BaGzjB7D8pLLX
-  block: 41643793
+  block: 41643787
 indexerHints:
   prune: 300
 schema:
