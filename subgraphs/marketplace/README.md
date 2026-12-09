@@ -227,8 +227,9 @@ Request/delivery IPFS metadata, including legacy Gnosis AgentMech events, is fet
 ### Gnosis legacy-IPFS recovery graft
 
 `subgraph.gnosis.yaml` (v6.4.1) grafts from the v6.4.0 deployment
-`QmU5eadudVqQoize55CeR1EARiW8ZkFj2BaGzjB7D8pLLX` at block **41,643,787**.
-v6.4.0's head is 41,644,037; it failed at 41,644,043 on a duplicate
+`QmU5eadudVqQoize55CeR1EARiW8ZkFj2BaGzjB7D8pLLX` at block **41,657,728**.
+v6.4.0 is paused at head 41,657,978 (earliest retained 41,657,347); it first
+failed at 41,644,043 on a duplicate
 `ParsedRequest` insert: a repeated legacy request id queued the same request
 metadata sources again. v6.4.1 queues
 them only for the first occurrence of an id. Graph Node rejects a graft block
@@ -239,7 +240,7 @@ the base's pending file sources; v6.3.0 from `QmZncnn5…` at 38,459,986.)
 
 1. Keep the base deployment paused until the graft copy completes, so the
    selected block does not age out of its retained history.
-2. Before deployment, confirm block 41,643,787 is still indexed, retained, and
+2. Before deployment, confirm block 41,657,728 is still indexed, retained, and
    canonical, and that the node's reorg threshold is ≤ 250. If the base
    resumes, recheck the point.
 3. Before deployment, clean the base's pending `ParsedRequestFile` sources, in
