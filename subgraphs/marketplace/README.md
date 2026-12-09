@@ -242,10 +242,13 @@ the base's pending file sources; v6.3.0 from `QmZncnn5…` at 38,459,986.)
 2. Before deployment, confirm block 41,643,787 is still indexed, retained, and
    canonical, and that the node's reorg threshold is ≤ 250. If the base
    resumes, recheck the point.
-3. Before deployment, delete the base's pending `ParsedRequestFile` sources
-   whose request already has a `ParsedRequest`. A graft copies pending sources,
-   and repeats queued by v6.4.0 below the graft block would otherwise hit the
-   same duplicate insert in v6.4.1; the new guard only stops new ones.
+3. Before deployment, clean the base's pending `ParsedRequestFile` sources, in
+   this order: (a) delete those whose request already has a `ParsedRequest`;
+   (b) of the rest, keep only one of each identical source (same template,
+   path and context; keep the lowest causality region). A graft copies pending
+   sources, and two copies for one request id would both insert the immutable
+   `ParsedRequest` when the CID resolves, hitting the same duplicate insert in
+   v6.4.1; the new guard only stops new ones.
 4. Run `yarn graph codegen subgraph.gnosis.yaml`,
    `yarn build`, `yarn test:manifests`, and the Matchstick tests.
 5. Confirm the deployed base schema is compatible and there is enough database
