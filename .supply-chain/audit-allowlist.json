@@ -1152,6 +1152,24 @@
       "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar denial of service via unbounded memory allocation bypassing maxDecompressionRatio. Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
       "added": "2026-12-07",
       "review": "2027-01-02"
+    },
+    {
+      "id": 1251785,
+      "ghsa": "GHSA-5qxq-cgm8-6j7r",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar async extract: deep symlink linkpath reaches quadratic getDirs, causing heap-exhaustion DoS. Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
+      "added": "2026-12-09",
+      "review": "2027-01-02"
+    },
+    {
+      "id": 1251786,
+      "ghsa": "GHSA-343g-5v7x-x325",
+      "package": "tar",
+      "severity": "high",
+      "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar uncapped linkpath drives quadratic getDirs in async path reservation, causing OOM DoS. Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
+      "added": "2026-12-09",
+      "review": "2027-01-02"
     }
   ]
 }
