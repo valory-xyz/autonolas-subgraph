@@ -222,7 +222,7 @@ Request/delivery IPFS metadata, including legacy Gnosis AgentMech events, is fet
 - `Global.totalPredictRequests` / `Sender.totalPredictRequests` are deprecated and no longer increment for either legacy or marketplace requests: background handlers cannot write `Global`/`Sender`. A graft preserves the old values as historical snapshots; new entities initialize them to zero. Compute prediction counts by paginating `parsedRequests(where: {questionTitle_not: ""})`, joining to `Request.sender` for per-sender counts. Counts reflect available metadata, not all on-chain requests.
 - `questionTitle` is extracted by matching the `With the given question "..."` prompt template (`src/marketplace/request-metadata.ts`). If the trader prompt template changes, `QUESTION_CLOSING_DELIMITERS` must be extended or new requests get `questionTitle: ""`.
 - Request/delivery metadata payloads that are not exactly 32 bytes (a raw IPFS digest) are skipped with a warning; the chain event and its counters are still indexed.
-- Legacy requests schedule both `CID/metadata.json` and `CID`, only the first time a request id is seen (legacy ids are `keccak(sender, data)`, so a sender re-posting the same data repeats the id; since v6.4.1 the repeat does not queue the sources again, which would insert the immutable `ParsedRequest` twice). Legacy deliveries schedule only `CID/<full decimal requestId>` (the `/metadata.json` subpath never resolved on Gnosis and graph-node retries failing file sources forever, so v6.4.0 dropped it). Availability of one path does not cancel polling of the other. File-source backlog cleanup remains an operator concern; this change does not expire sources.
+- Legacy requests schedule both `CID/metadata.json` and `CID`, only the first time a request id is seen (legacy ids are `keccak(sender, data)`, so a sender re-posting the same data repeats the id; since v6.4.1 the repeat does not queue the sources again, which would insert the immutable `ParsedRequest` twice). This drops an old recovery path: a repeated id used to re-queue its sources, giving a second chance to fetch metadata whose first sources were deleted (e.g. by a cleanup job while the CID was slow); after a cleanup, such a request stays without a `ParsedRequest`. Legacy deliveries schedule only `CID/<full decimal requestId>` (the `/metadata.json` subpath never resolved on Gnosis and graph-node retries failing file sources forever, so v6.4.0 dropped it). Availability of one path does not cancel polling of the other. File-source backlog cleanup remains an operator concern; this change does not expire sources.
 
 ### Gnosis legacy-IPFS recovery graft
 
@@ -244,7 +244,9 @@ the base's pending file sources; v6.3.0 from `QmZncnn5…` at 38,459,986.)
    canonical, and that the node's reorg threshold is ≤ 250. If the base
    resumes, recheck the point.
 3. Before deployment, clean the base's pending `ParsedRequestFile` sources, in
-   this order: (a) delete those whose request already has a `ParsedRequest`;
+   this order: (a) delete those whose request already has a `ParsedRequest`
+   created at or before block 41,657,728 (the graft block; entities from later
+   base blocks are not copied);
    (b) of the rest, keep only one of each identical source (same template,
    path and context; keep the lowest causality region). A graft copies pending
    sources, and two copies for one request id would both insert the immutable

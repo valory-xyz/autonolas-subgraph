@@ -4,8 +4,9 @@ specVersion: 1.2.0
 # default reorg threshold); must stay >= the base's earliest retained block
 # (prune: 300). Keep the base paused until the copy completes. Pending file
 # sources are copied, so first delete the base's pending ParsedRequestFile
-# sources whose request has a ParsedRequest, then keep one of each identical
-# pending source (README step 3).
+# sources whose request has a ParsedRequest created at or before the graft
+# block 41,657,728, then keep one of each identical pending source (README
+# step 3).
 graft:
   base: QmU5eadudVqQoize55CeR1EARiW8ZkFj2BaGzjB7D8pLLX
   block: 41657728
