@@ -243,10 +243,15 @@ the base's pending file sources; v6.3.0 from `QmZncnn5…` at 38,459,986.)
 2. Before deployment, confirm block 41,657,728 is still indexed, retained, and
    canonical, and that the node's reorg threshold is ≤ 250. If the base
    resumes, recheck the point.
-3. Before deployment, clean the base's pending `ParsedRequestFile` sources, in
-   this order: (a) delete those whose request already has a `ParsedRequest`
-   created at or before block 41,657,728 (the graft block; entities from later
-   base blocks are not copied);
+3. Before deployment, on the paused base, first set `done_at = NULL` in
+   `sgdNN."data_sources$"` for the `ParsedRequestFile`/`ParsedDeliveryFile` rows
+   (their `manifest_idx`) with `done_at > 41657728`. The graft copies `done_at`
+   as-is but entities only up to the graft block, so without this v6.4.1 never
+   refetches metadata that resolved in the base after it. The base must stay
+   retired afterwards (do not resume it). Then clean the base's pending
+   `ParsedRequestFile` sources, in this order: (a) delete those whose request
+   already has a `ParsedRequest` created at or before block 41,657,728 (the
+   graft block; entities from later base blocks are not copied);
    (b) of the rest, keep only one of each identical source (same template,
    path and context; keep the lowest causality region). A graft copies pending
    sources, and two copies for one request id would both insert the immutable
