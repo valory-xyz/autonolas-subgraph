@@ -222,37 +222,57 @@ Request/delivery IPFS metadata, including legacy Gnosis AgentMech events, is fet
 - `Global.totalPredictRequests` / `Sender.totalPredictRequests` are deprecated and no longer increment for either legacy or marketplace requests: background handlers cannot write `Global`/`Sender`. A graft preserves the old values as historical snapshots; new entities initialize them to zero. Compute prediction counts by paginating `parsedRequests(where: {questionTitle_not: ""})`, joining to `Request.sender` for per-sender counts. Counts reflect available metadata, not all on-chain requests.
 - `questionTitle` is extracted by matching the `With the given question "..."` prompt template (`src/marketplace/request-metadata.ts`). If the trader prompt template changes, `QUESTION_CLOSING_DELIMITERS` must be extended or new requests get `questionTitle: ""`.
 - Request/delivery metadata payloads that are not exactly 32 bytes (a raw IPFS digest) are skipped with a warning; the chain event and its counters are still indexed.
-- Legacy requests schedule both `CID/metadata.json` and `CID`; legacy deliveries schedule only `CID/<full decimal requestId>` (the `/metadata.json` subpath never resolved on Gnosis and graph-node retries failing file sources forever, so v6.4.0 dropped it). Availability of one path does not cancel polling of the other. File-source backlog cleanup remains an operator concern; this change does not expire sources.
+- Legacy requests schedule both `CID/metadata.json` and `CID`, only the first time a request id is seen (legacy ids are `keccak(sender, data)`, so a sender re-posting the same data repeats the id; since v6.4.1 the repeat does not queue the sources again, which would insert the immutable `ParsedRequest` twice). This drops an old recovery path: a repeated id used to re-queue its sources, giving a second chance to fetch metadata whose first sources were deleted (e.g. by a cleanup job while the CID was slow); after a cleanup, such a request stays without a `ParsedRequest`. Legacy deliveries schedule only `CID/<full decimal requestId>` (the `/metadata.json` subpath never resolved on Gnosis and graph-node retries failing file sources forever, so v6.4.0 dropped it). Availability of one path does not cancel polling of the other. File-source backlog cleanup remains an operator concern; this change does not expire sources.
 
 ### Gnosis legacy-IPFS recovery graft
 
-`subgraph.gnosis.yaml` (v6.4.0) grafts from the v6.3.1 deployment
-`QmTYBZDSicxdC3eyvWEx1rCar4vetTKg19XhfrMXFfGGeE` at block **39,999,545**.
-v6.3.1 was paused at 39,999,795. Graph Node rejects a graft block within
-`ETHEREUM_REORG_THRESHOLD` (default 250) of the base head and below the base's
-earliest retained block (`prune: 300`), so the block is head − 250.
-v6.3.1 stalled on ~4.3M pending file data sources on paths that never resolve.
-A graft copies pending file sources, so delete them from the base first.
-v6.4.0 no longer creates the legacy delivery `/metadata.json` path.
-(The previous v6.3.0 graft used `QmZncnn5…` at 38,459,986.)
+`subgraph.gnosis.yaml` (v6.4.1) grafts from the v6.4.0 deployment
+`QmU5eadudVqQoize55CeR1EARiW8ZkFj2BaGzjB7D8pLLX` at block **41,657,728**.
+v6.4.0 is paused at head 41,657,978 (earliest retained 41,657,347); it first
+failed at 41,644,043 on a duplicate
+`ParsedRequest` insert: a repeated legacy request id queued the same request
+metadata sources again. v6.4.1 queues
+them only for the first occurrence of an id. Graph Node rejects a graft block
+within `ETHEREUM_REORG_THRESHOLD` (default 250) of the base head and below the
+base's earliest retained block (`prune: 300`), so the block is head − 250.
+(Earlier grafts: v6.4.0 from v6.3.1 `QmTYBZ…` at 39,999,545, after deleting
+the base's pending file sources; v6.3.0 from `QmZncnn5…` at 38,459,986.)
 
 1. Keep the base deployment paused until the graft copy completes, so the
    selected block does not age out of its retained history.
-2. Before deployment, confirm block 39,999,545 is still indexed, retained, and
+2. Before deployment, confirm block 41,657,728 is still indexed, retained, and
    canonical, and that the node's reorg threshold is ≤ 250. If the base
    resumes, recheck the point.
-3. Run `yarn graph codegen subgraph.gnosis.yaml`,
+3. Before deployment, on the paused base, first set `done_at = NULL` in
+   `sgdNN."data_sources$"` for the `ParsedRequestFile`/`ParsedDeliveryFile` rows
+   (their `manifest_idx`) with `done_at > 41657728`. The graft copies `done_at`
+   as-is but entities only up to the graft block, so without this v6.4.1 never
+   refetches metadata that resolved in the base after it. The base must stay
+   retired afterwards (do not resume it). Then clean the base's pending
+   `ParsedRequestFile` sources, in this order: (a) delete those whose request
+   already has a `ParsedRequest` created at or before block 41,657,728 (the
+   graft block; entities from later base blocks are not copied);
+   (b) of the rest, keep only one of each identical source (same template,
+   path and context; keep the lowest causality region). A graft copies pending
+   sources, and two copies for one request id would both insert the immutable
+   `ParsedRequest` when the CID resolves, hitting the same duplicate insert in
+   v6.4.1; the new guard only stops new ones.
+4. Run `yarn graph codegen subgraph.gnosis.yaml`,
    `yarn build`, `yarn test:manifests`, and the Matchstick tests.
-4. Confirm the deployed base schema is compatible and there is enough database
+5. Confirm the deployed base schema is compatible and there is enough database
    space for the copy. Deploy to a new version; grafting copies existing entities
    and dynamic sources, and can temporarily add load to the shared database.
-5. Point infra's pending file data source cleanup job at v6.4.0 before it starts
-   indexing. It must delete only sources that failed with an IPFS error, not by
-   age: an age-based delete can remove the resolvable twin before it is fetched.
-   From the graft block to head, requests add ~7M more never-resolving sources
-   (legacy +3.9M, marketplace +3.35M), more than the 4.3M that stalled v6.3.1.
-6. Wait until v6.4.0 reaches chain head (right after the copy it is ~9.4M blocks,
-   about 18 months, behind), then compare it with v6.2.0 at a common block.
+6. Point infra's file data source cleanup job at v6.4.1 before it starts
+   indexing. The job is twin-based: it deletes a pending source once its twin
+   path (`CID` vs `CID/metadata.json`) is done, and deletes done sources well
+   below head. It does not filter by IPFS error, so it must never delete a
+   pending source by age alone (that can remove the resolvable twin before it
+   is fetched). Deleting done sources is safe from v6.4.1 on: a repeated request
+   id no longer requeues its sources. From 40M to head, requests add ~7M
+   never-resolving sources (legacy +3.9M, marketplace +3.35M), more than the
+   4.3M that stalled v6.3.1.
+7. Wait until v6.4.1 reaches chain head, then compare it with v6.2.0 at a
+   common block.
    Verify chain counts, existing parsed metadata, and async enrichment of new
    legacy requests/deliveries; only then switch the `marketplace-gnosis` proxy.
    Prediction-counter consumers must use the derived counts described above.

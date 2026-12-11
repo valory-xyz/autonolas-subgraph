@@ -73,6 +73,9 @@ function queueDeliveryMetadata(
 
 export function handleRequest(event: RequestEvent): void {
   let id = event.params.requestId.toHexString();
+  // Legacy request ids are keccak(sender, data) with no nonce, so re-posting the
+  // same data repeats the id. Check before the overwrite below.
+  let isRepeatRequest = Request.load(id) !== null;
   let entity = new Request(id);
 
   // Create / update Sender
@@ -155,7 +158,12 @@ export function handleRequest(event: RequestEvent): void {
 
   // File handlers cannot update Global/Sender.totalPredictRequests. Existing
   // grafted values are retained; derive new prediction counts from ParsedRequest.
-  queueRequestMetadata(entity.id, event.params.data, ipfsHash);
+  // A repeated id carries the same data, so its metadata sources were already
+  // queued. Queueing them again would insert the immutable ParsedRequest twice
+  // (file handlers cannot see each other's writes to deduplicate it).
+  if (!isRepeatRequest) {
+    queueRequestMetadata(entity.id, event.params.data, ipfsHash);
+  }
 }
 
 export function handleDeliver(event: DeliverEvent): void {
