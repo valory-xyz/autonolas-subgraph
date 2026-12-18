@@ -16,6 +16,7 @@ describe("STAKING_CHAIN", () => {
     const { CHAIN } = await load();
     expect(CHAIN.name).toBe("robinhood");
     expect(CHAIN.startBlock).toBe(58_661_778);
+    expect(CHAIN.defaultRpc).toBe("https://proxy.autonolas.tech/robinhood-rpc/");
   });
 
   it("selects Base from 17,310,019 with the Base subgraph's factory and OLAS", async () => {
