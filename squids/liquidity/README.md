@@ -117,7 +117,7 @@ from RPC: LP total supply, reserves, LP-transfer count, swap count and the
 fee sums from the raw Swap logs. Every figure must match exactly.
 
 Both kinds were validated this way before the first deployment: Robinhood
-(Uniswap V2, RPC ingestion via the archive gate) and Base's OLAS/USDC pool
+(Uniswap V2, RPC ingestion via an archive-capable RPC) and Base's OLAS/USDC pool
 (Balancer V2, public portal) to block 12,700,000, including 214 swaps of
 reserve deltas.
 

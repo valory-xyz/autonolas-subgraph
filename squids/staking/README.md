@@ -66,7 +66,7 @@ cd squids/_shared
 npm ci
 npm run build
 cd ../staking
-cp .env.example .env
+cp .env.example .env   # then set an archive-capable RPC_HTTP; see below
 docker compose up -d
 npm ci
 npm run build
@@ -92,7 +92,9 @@ does not grant access. `RPC_RATE_LIMIT` optionally caps ingestion requests/secon
 
 **RPC_HTTP must support historical eth_call**, even with portal ingestion. The
 processor reads configuration at instance creation and service deposits/bonds at
-stake time. The example uses the Olas archive RPC. Genuine contract reverts use
+stake time. The example `.env.example` uses the pruned public Robinhood RPC,
+which startup refuses: set an archive-capable `RPC_HTTP`, or unset it to use
+the built-in archive-capable default. Genuine contract reverts use
 the studio defaults; transport errors and unavailable historical state fail the
 batch instead of replacing history with current state. There is no latest fallback.
 Before indexing, the processor checks factory bytecode and an `owner()` call at the

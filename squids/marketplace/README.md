@@ -200,7 +200,7 @@ Two interchangeable sources build the same query (`LOG_QUERIES` in
   bodies and logs, not state). Every block is fetched with its
   transactions, so a backfill over the ~1.5M-block range is hours, not
   minutes — measured ~50 blocks/sec (≈ 8–9 h end to end) against the
-  archive gateway, with no validation warnings — and a public endpoint will
+  archive-capable RPC, with no validation warnings — and a public endpoint will
   want `RPC_RATE_LIMIT`. At the head of this quiet chain it is entirely
   adequate. Block hash and logs bloom are verified; finality follows the
   node's `finalized` tag.
@@ -243,7 +243,7 @@ npx squid-graphql-server   # start the API on :4350 (separate terminal)
 The processor prints progress lines (`rate: N blocks/sec, eta: ...`). The
 Robinhood range is ~1.5M mostly-empty blocks from the registry deployment
 to head; the backfill is a matter of minutes on the private portal and of
-hours over RPC (set `RPC_HTTP` to the archive gateway for that).
+hours over RPC (set `RPC_HTTP` to an archive-capable RPC for that).
 Stopping it (Ctrl-C, crash, reboot) is always safe — restart it and it
 continues from the checkpoint.
 
