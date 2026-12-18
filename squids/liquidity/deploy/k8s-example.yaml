@@ -20,8 +20,8 @@
 #       token0/token1 (once), the Chainlink ETH/USD read (at most hourly), and
 #       ingestion when INGEST_SOURCE=rpc. On a Balancer chain also the pool
 #       id / swap fee (once) and getPoolTokens at every mint/burn block, so
-#       ARCHIVE-capable there. https://rpc-gate.autonolas.tech/robinhood-rpc/
-#       is archive-capable; rpc.mainnet.chain.robinhood.com is pruned.
+#       ARCHIVE-capable there; the public rpc.mainnet.chain.robinhood.com
+#       is pruned.
 #     RPC_HTTP_FALLBACK  -> optional second endpoint for the contract reads.
 #     RPC_RATE_LIMIT     -> optional requests/second cap for RPC ingestion.
 #

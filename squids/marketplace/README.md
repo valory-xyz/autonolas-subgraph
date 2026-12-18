@@ -221,8 +221,7 @@ for a transport problem; only a genuine revert / no-feed converts to $0
 (the subgraph's `.reverted` branch). A one-line probe at startup says which
 kind of node you have.
 
-- `https://rpc-gate.autonolas.tech/robinhood-rpc/` — archive-capable
-  (Valory's gateway). Use it for anything that is not a smoke test.
+- An archive-capable RPC — needed for anything that is not a smoke test.
 - `https://rpc.mainnet.chain.robinhood.com` — official, pruned. Fine at
   the chain head, which is all a fresh chain with no history needs.
 

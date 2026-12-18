@@ -19,7 +19,7 @@ dataset.
 | Start block | 58,661,778 | 17,310,019 |
 | OLAS | `0x092963938debd8013a2e545b3549f8a5ec0d2286` | `0x54330d28ca3357f294334bdc454a032e7f353416` |
 | Portal dataset | `robinhood-mainnet` (private, key required) | `base-mainnet` (public; key optional) |
-| Default RPC | Olas rpc-gate | `https://mainnet.base.org` (archive, keyless, rate-limited) |
+| Default RPC | Built in (archive-capable) | `https://mainnet.base.org` (archive, keyless, rate-limited) |
 
 Base mirrors studio `subgraphs/staking/subgraph.base.yaml` (factory and start
 block; no bytecode at 17,310,018) and `shared/constants.ts` `OLAS_ADDRESS_BASE`.
@@ -34,7 +34,7 @@ Set `STAKING_CHAIN=polygon` and use the `polygon-mainnet` Portal dataset
 `0x46c0d07f55d4f9b5eed2fc9680b5953e5fd7b461` starts at **62,213,142**;
 OLAS is `0xfef5d947472e72efbb2e388c730b7428406f2f95`. These match Studio's
 `subgraphs/staking/subgraph.matic.yaml` and `shared/constants.ts`.
-The default Polygon RPC is the Olas rpc-gate; archive `eth_call` support is
+A default Polygon RPC is built in; archive `eth_call` support is
 required even when ingestion uses Portal. Do not reuse a Base/Robinhood RPC
 or Portal override.
 
