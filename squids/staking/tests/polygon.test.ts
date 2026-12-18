@@ -50,7 +50,7 @@ it("uses the Polygon RPC network when portal access is unavailable", async () =>
   expect(dataSource).toBeDefined();
   expect(getIngestionConfig(CHAIN, {}).rpc).toMatchObject({
     network: 137,
-    url: "https://rpc-gate.autonolas.tech/polygon-rpc/",
+    url: "https://proxy.autonolas.tech/polygon-rpc/",
   });
 }, 30_000);
 

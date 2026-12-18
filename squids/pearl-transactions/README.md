@@ -228,7 +228,7 @@ calls need a token). Validate with
 block 58,564,789 on the `robinhood-mainnet` dataset. That dataset is
 private — the public portal answers 404 — so `SQD_PORTAL_API_KEY` is
 required even for a smoke test, and startup fails without it. The default `RPC_HTTP` is
-`https://rpc-gate.autonolas.tech/robinhood-rpc/`, which is archive-capable;
+archive-capable; an override must be archive-capable too, since
 the official `rpc.mainnet.chain.robinhood.com` is pruned and refused. Only
 OLAS, WETH and USDG transfers are indexed, so Stock Token transfers produce
 no movement. No StakingProxy is indexed there. There is no subgraph to run
