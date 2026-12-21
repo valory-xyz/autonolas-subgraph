@@ -47,7 +47,7 @@ export const CHAINS: Record<ChainName, ChainConfig> = {
     chainId: 137,
     portalDataset: "https://portal.sqd.dev/datasets/polygon-mainnet",
     portalRequiresApiKey: false,
-    defaultRpc: "https://proxy.autonolas.tech/polygon-rpc/",
+    defaultRpc: "https://proxy.autonolas.tech/blockpi-polygon-rpc-archive/",
     // Retain Studio's replay boundary: factory deployed at 59,560,456, but
     // its nonce remained 1 through 70M (review #174), so no instances are skipped.
     // OLAS matches Studio shared/constants.ts.
