@@ -1145,7 +1145,7 @@
       "review": "2027-01-02"
     },
     {
-      "id": 1251643,
+      "id": 1253684,
       "ghsa": "GHSA-9239-v992-p74f",
       "package": "tar",
       "severity": "high",

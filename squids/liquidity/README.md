@@ -106,15 +106,18 @@ npx squid-graphql-server   # API on :4350, separate terminal
 ## Validating a deployment
 
 ```bash
-./scripts/verify-vs-chain.py http://localhost:4350/graphql https://rpc-gate.autonolas.tech/robinhood-rpc/ --from-block 59278000
+./scripts/verify-vs-chain.py http://localhost:4350/graphql https://rpc.mainnet.chain.robinhood.com --from-block 59278000
 ```
+
+The public Robinhood RPC above is pruned, so it works only at the chain head.
+For anything beyond a smoke test, pass an archive-capable RPC instead.
 
 The script reads the squid's indexed block, then recomputes at that block
 from RPC: LP total supply, reserves, LP-transfer count, swap count and the
 fee sums from the raw Swap logs. Every figure must match exactly.
 
 Both kinds were validated this way before the first deployment: Robinhood
-(Uniswap V2, RPC ingestion via the archive gate) and Base's OLAS/USDC pool
+(Uniswap V2, RPC ingestion via an archive-capable RPC) and Base's OLAS/USDC pool
 (Balancer V2, public portal) to block 12,700,000, including 214 swaps of
 reserve deltas.
 

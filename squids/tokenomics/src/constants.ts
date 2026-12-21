@@ -20,7 +20,7 @@ export const CHAINS: Record<ChainName, ChainConfig> = {
     chainId: 4663,
     portalDataset: "https://portal.sqd.dev/datasets/robinhood-mainnet",
     portalRequiresApiKey: true,
-    defaultRpc: "https://rpc-gate.autonolas.tech/robinhood-rpc/",
+    defaultRpc: "https://proxy.autonolas.tech/robinhood-rpc/",
     // First bytecode and initial Transfer mint, verified against archive RPC.
     startBlock: 56_201_065,
     olas: "0x092963938debd8013a2e545b3549f8a5ec0d2286",

@@ -130,7 +130,7 @@ export const CHAINS: Record<ChainName, ChainConfig> = {
     portalDataset: "https://portal.sqd.dev/datasets/robinhood-mainnet",
     portalRequiresApiKey: true,
     // Archive-capable; the official rpc.mainnet.chain.robinhood.com is pruned.
-    defaultRpc: "https://rpc-gate.autonolas.tech/robinhood-rpc/",
+    defaultRpc: "https://proxy.autonolas.tech/robinhood-rpc/",
     // ServiceRegistryL2 deployment block; every other tracked contract is later.
     startBlock: 58_564_789,
     serviceRegistryL2: "0xe3607b00e75f6405248323a9417ff6b39b244b50",

@@ -19,8 +19,7 @@
 #     RPC_HTTP           -> Robinhood Chain JSON-RPC, used for the Chainlink
 #       ETH/USD read at each fee event's block (a handful of calls per event)
 #       and ingestion when INGEST_SOURCE=rpc. Fees are priced at the event's
-#       block, so ARCHIVE-capable for a backfill:
-#       https://rpc-gate.autonolas.tech/robinhood-rpc/ is; the public
+#       block, so ARCHIVE-capable for a backfill; the public
 #       rpc.mainnet.chain.robinhood.com is pruned (falls back to "latest").
 #       On an OLAS chain also the Balancer / Uniswap pool reserves at block.
 #     RPC_HTTP_FALLBACK  -> optional second endpoint for the contract reads.
