@@ -21,7 +21,6 @@ import {
   MechFixedPriceToken,
   MechNvmSubscriptionNative,
   MechNvmSubscriptionTokenUSDC,
-  ParsedRequestFile,
   ParsedDeliveryFile,
 } from '../../generated/templates';
 import { MechFixedPriceNative as MechFixedPriceNativeContract } from '../../generated/templates/MechFixedPriceNative/MechFixedPriceNative';
@@ -43,9 +42,10 @@ import {
 import { getFeeUnitFromMechFactory, convertFeeToUsd, calculateBaseNvmCreditsToUsd, calculateGnosisNvmCreditsToUsd } from './fee-utils';
 import {
   CTX_BASE_HASH,
-  CTX_REQUEST_ID,
+  DAG_PB_CID_PREFIX,
   RequestPayload,
   parseRequestPayload,
+  queueRequestFile,
 } from './request-metadata';
 import {
   CTX_DELIVER_ID,
@@ -445,7 +445,7 @@ export function getOrCreateDeliverForMarketplace(requestId: Bytes): DeliverForMa
 }
 
 function toIpfsHash(payload: Bytes): string {
-  return 'f01701220' + payload.toHexString().slice(2);
+  return DAG_PB_CID_PREFIX + payload.toHexString().slice(2);
 }
 
 function readIpfsContent(route: string): Bytes | null {
@@ -770,20 +770,11 @@ export function processOnChainRequest(args: OnChainRequestArgs): void {
   // non-blocking, so unreachable/abusive IPFS hashes (staking-reward farming) can no longer
   // stall the chain head — they just fail in the background and the request stays unenriched.
   // (Replaces the former synchronous `parseRequestIpfs` → ipfs.cat, which blocked per hash.)
-  let requestBaseHash = attachRequestIpfs(args.requestId, args.payload, request);
-  if (requestBaseHash === null) {
+  if (attachRequestIpfs(args.requestId, args.payload, request) === null) {
     return;
   }
 
-  let ctx = new DataSourceContext();
-  ctx.setString(CTX_REQUEST_ID, request.id);
-  ctx.setString(CTX_BASE_HASH, requestBaseHash);
-  // Spawn on both the directory layout (<hash>/metadata.json) and the bare hash so legacy
-  // raw-file uploads are still enriched. For any given CID only one resolves to file content
-  // (a directory errors on a bare cat; a raw file has no metadata.json subpath); the other is
-  // a no-op via the idempotency guard in handleParsedRequest.
-  ParsedRequestFile.createWithContext(requestBaseHash + '/metadata.json', ctx);
-  ParsedRequestFile.createWithContext(requestBaseHash, ctx);
+  queueRequestFile(request.id, args.payload);
 }
 
 export function logRevokeRequest(mechAddress: Bytes, requestId: Bytes): void {

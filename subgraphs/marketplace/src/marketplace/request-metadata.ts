@@ -1,15 +1,44 @@
-import { Bytes, JSONValueKind, json } from '@graphprotocol/graph-ts';
+import { Bytes, DataSourceContext, JSONValueKind, json } from '@graphprotocol/graph-ts';
 
-// Chain-free helpers for parsing a request's IPFS metadata.json. Imported by BOTH the chain
-// mapping (utils.ts, synchronous sync path kept for tests/delivery) and the offchain
-// file-data-source handler (parsed-request-file.ts) so the two never drift. Nothing here
-// touches entities or contracts, so it is safe to import from either causality region.
+import { ParsedRequestFile } from '../../generated/templates';
 
-// DataSourceContext keys shared between the request handler (writer) and the file-data-source
-// handler (reader). Constants so a typo can't silently desync the two sides (a missing key
-// returns an empty string in AssemblyScript rather than erroring).
+// Chain-free helpers for queueing and parsing a request's IPFS metadata. Imported by BOTH the
+// chain mapping (utils.ts, agent-mech.ts) and the offchain file-data-source handler
+// (parsed-request-file.ts) so the two never drift. Nothing here touches entities or
+// contracts, so it is safe to import from either causality region.
+
+// DataSourceContext keys shared between the request handlers (writers) and the
+// file-data-source handler (reader). `getString` on a missing key aborts (graph-ts 0.37.0),
+// so the reader checks `isSet` first.
 export const CTX_REQUEST_ID = 'requestId';
 export const CTX_BASE_HASH = 'baseHash';
+// Set only on a request's first source, whose bytes must be classified before parsing.
+export const CTX_FETCH = 'fetch';
+export const FETCH_RAW = 'raw';
+
+// CIDv1 base16 prefixes for a sha2-256 digest: dag-pb (what consumers see) and raw (fetch).
+export const DAG_PB_CID_PREFIX = 'f01701220';
+export const RAW_CID_PREFIX = 'f01551220';
+
+function requestFileContext(requestId: string, baseHash: string): DataSourceContext {
+  let ctx = new DataSourceContext();
+  ctx.setString(CTX_REQUEST_ID, requestId);
+  ctx.setString(CTX_BASE_HASH, baseHash);
+  return ctx;
+}
+
+// The one source a request queues on the chain side: its raw CID, whatever the upload layout.
+export function queueRequestFile(requestId: string, digest: Bytes): void {
+  let digestHex = digest.toHexString().slice(2);
+  let ctx = requestFileContext(requestId, DAG_PB_CID_PREFIX + digestHex);
+  ctx.setString(CTX_FETCH, FETCH_RAW);
+  ParsedRequestFile.createWithContext(RAW_CID_PREFIX + digestHex, ctx);
+}
+
+// A dag-pb follow-up queued by the file handler; its bytes are parsed, not classified again.
+export function queueRequestFollowUp(requestId: string, baseHash: string, path: string): void {
+  ParsedRequestFile.createWithContext(path, requestFileContext(requestId, baseHash));
+}
 
 export const UNHANDLED_TYPE = '[unhandled type]';
 
