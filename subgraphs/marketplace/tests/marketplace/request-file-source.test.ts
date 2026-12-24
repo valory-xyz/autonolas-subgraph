@@ -4,8 +4,7 @@ import { handleRequest } from "../../src/marketplace/mech-fixed-price-native"
 import { createMechWithMapping, createRequestEvent } from "./mech-fixed-price-native-utils"
 import { TEST_DATA_NATIVE, TEST_MECH, TEST_REQUEST_ID_1 } from "./test-constants"
 
-// Matchstick 0.6 retains spawned data sources across tests even after clearStore(), so the
-// source-count assertion lives in its own module.
+// Matchstick 0.6 keeps spawned sources across clearStore(), so this count needs its own module.
 test("a marketplace request queues exactly one ParsedRequestFile, on its raw CID", () => {
   clearStore()
   dataSourceMock.setNetwork("gnosis")

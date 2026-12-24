@@ -70,8 +70,7 @@ class ProtoReader {
     return 0;
   }
 
-  // Returns the start of a length-delimited field and moves past it; -1 if its length is
-  // malformed or overruns.
+  // Returns the field's start and moves past it; -1 if its length is malformed or overruns.
   readLengthDelimited(): i32 {
     let length = this.readVarint();
     if (!this.ok || length > ((this.end - this.pos) as u64)) {
@@ -160,23 +159,26 @@ function decodeDagPbNode(bytes: Bytes): DagPbNode | null {
   return node;
 }
 
-// Type is required; the other known fields are read only to validate the message.
-// Returns the type, or -1 if the message is malformed.
+const UNIXFS_MALFORMED: i64 = -1;
+
+// Returns Data.Type, or UNIXFS_MALFORMED if it is missing or the message is malformed.
 function decodeUnixFsType(bytes: Bytes, start: i32, end: i32): i64 {
   let reader = new ProtoReader(bytes, start, end);
-  let unixFsType: i64 = -1;
+  let unixFsType = UNIXFS_MALFORMED;
   while (reader.nextField()) {
     let field = reader.field;
     let wireType = reader.wireType;
     if (field == UNIXFS_TYPE && wireType == WIRE_VARINT) {
-      unixFsType = reader.readVarint() as i64;
+      let type = reader.readVarint();
+      // A Type beyond i64 can't be a UnixFS type and would wrap to a negative value.
+      unixFsType = type > (i64.MAX_VALUE as u64) ? UNIXFS_MALFORMED : (type as i64);
     } else if (field > UNIXFS_TYPE && field <= UNIXFS_LAST_FIELD) {
       reader.skip(wireType);
     } else {
-      return -1;
+      return UNIXFS_MALFORMED;
     }
   }
-  if (!reader.ok) return -1;
+  if (!reader.ok) return UNIXFS_MALFORMED;
   return unixFsType;
 }
 
@@ -187,7 +189,7 @@ export function classifyRequestFile(content: Bytes): RequestFileKind {
   if (node === null) return RequestFileKind.RawNonJson;
 
   let unixFsType = decodeUnixFsType(content, node.dataStart, node.dataEnd);
-  if (unixFsType < 0) return RequestFileKind.RawNonJson;
+  if (unixFsType == UNIXFS_MALFORMED) return RequestFileKind.RawNonJson;
 
   let type = unixFsType as u64;
   if (type == UNIXFS_DIRECTORY) {

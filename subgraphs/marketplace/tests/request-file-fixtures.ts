@@ -53,8 +53,8 @@ export const DAG_PB_FILE_TRUNCATED = "0x0a220802121c7b2270726f6d";
 export const VARINT_CUT_OFF_TAG = "0x80";
 // A Data tag whose length varint is cut off.
 export const VARINT_CUT_OFF_LENGTH = "0x0a80";
-// An 11-byte tag varint, longer than any u64.
-export const VARINT_OVERFLOW = "0xffffffffffffffffffff01";
+// File node whose Data tag is an 11-byte varint: decodes as a valid node only past 64 bits.
+export const VARINT_OVERFLOW = "0x8a80808080808080808000020802";
 // UnixFS Data with Data "abc" but no Type field.
 export const DAG_PB_UNIXFS_NO_TYPE = "0x0a051203616263";
 // File node whose UnixFS filesize (field 3) is sent with wire type 1 (fixed64).
