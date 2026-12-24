@@ -46,6 +46,16 @@ export const DAG_PB_DATA_TWICE = "0x0a0208020a020802";
 export const DAG_PB_UNIXFS_UNKNOWN_FIELD = "0x0a0408024801";
 // Valid File Data followed by a Links field whose 10 declared bytes are missing.
 export const DAG_PB_FILE_THEN_CUT_OFF_LINK = "0x0a020802120a";
+// Valid File Data followed by a tag varint that is cut off.
+export const DAG_PB_FILE_THEN_CUT_OFF_TAG = "0x0a02080280";
+// File node carrying UnixFS mode (field 7).
+export const DAG_PB_FILE_WITH_MODE = "0x0a0408023800";
+// File node carrying an empty UnixFS mtime (field 8).
+export const DAG_PB_FILE_WITH_MTIME = "0x0a0408024200";
+// PBNode Links sent as a varint, then File Data.
+export const DAG_PB_LINKS_AS_VARINT = "0x10000a020802";
+// Directory whose link carries its Name as a varint.
+export const DAG_PB_LINK_NAME_AS_VARINT = "0x12060a00100018000a020801";
 // DAG_PB_FOLDER_WITH_METADATA cut off inside the link's hash.
 export const DAG_PB_FOLDER_TRUNCATED =
   "0x12350a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";

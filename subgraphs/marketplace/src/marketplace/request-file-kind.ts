@@ -142,7 +142,7 @@ function decodeDagPbNode(bytes: Bytes): DagPbNode | null {
     let field = reader.field;
     if (reader.wireType != WIRE_LENGTH_DELIMITED) return null;
     let start = reader.readLengthDelimited();
-    if (!reader.ok) break;
+    if (!reader.ok) return null;
     if (field == PBNODE_DATA) {
       if (node.dataStart >= 0) return null;
       node.dataStart = start;

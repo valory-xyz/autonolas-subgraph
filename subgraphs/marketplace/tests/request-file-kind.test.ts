@@ -4,6 +4,9 @@ import { RequestFileKind, classifyRequestFile } from "../src/marketplace/request
 import {
   DAG_PB_FILE,
   DAG_PB_FILE_THEN_CUT_OFF_LINK,
+  DAG_PB_FILE_THEN_CUT_OFF_TAG,
+  DAG_PB_FILE_WITH_MODE,
+  DAG_PB_FILE_WITH_MTIME,
   DAG_PB_FILE_TRUNCATED,
   DAG_PB_FOLDER_CAPITALISED_METADATA,
   DAG_PB_FOLDER_METADATA_FIRST,
@@ -14,7 +17,9 @@ import {
   DAG_PB_FOLDER_WITH_METADATA,
   DAG_PB_DATA_TWICE,
   DAG_PB_HAMT_SHARD,
+  DAG_PB_LINK_NAME_AS_VARINT,
   DAG_PB_LINK_UNKNOWN_FIELD,
+  DAG_PB_LINKS_AS_VARINT,
   DAG_PB_NO_DATA,
   DAG_PB_UNIXFS_FIXED64_HIDES_FIELDS,
   DAG_PB_UNIXFS_NO_TYPE,
@@ -84,6 +89,17 @@ describe("classifyRequestFile", () => {
     assertKind(DAG_PB_FOLDER_TRUNCATED, RequestFileKind.RawNonJson);
     assertKind(DAG_PB_FILE_TRUNCATED, RequestFileKind.RawNonJson);
     assertKind(DAG_PB_FILE_THEN_CUT_OFF_LINK, RequestFileKind.RawNonJson);
+    assertKind(DAG_PB_FILE_THEN_CUT_OFF_TAG, RequestFileKind.RawNonJson);
+  });
+
+  test("File nodes carrying UnixFS mode or mtime are FileNode", () => {
+    assertKind(DAG_PB_FILE_WITH_MODE, RequestFileKind.FileNode);
+    assertKind(DAG_PB_FILE_WITH_MTIME, RequestFileKind.FileNode);
+  });
+
+  test("PBNode or PBLink fields on the wrong wire type are RawNonJson", () => {
+    assertKind(DAG_PB_LINKS_AS_VARINT, RequestFileKind.RawNonJson);
+    assertKind(DAG_PB_LINK_NAME_AS_VARINT, RequestFileKind.RawNonJson);
   });
 
   test("dag-pb without UnixFS data or with unknown fields is RawNonJson", () => {

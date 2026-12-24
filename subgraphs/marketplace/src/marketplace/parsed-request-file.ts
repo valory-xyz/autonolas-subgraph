@@ -55,7 +55,7 @@ export function handleParsedRequest(content: Bytes): void {
       return;
     }
     if (kind == RequestFileKind.RawNonJson) {
-      log.info('Request {} file {} is not JSON or dag-pb, recording it as unhandled', [
+      log.info('Request {} file {} is not JSON and does not decode strictly as dag-pb/UnixFS, recording it as unhandled', [
         requestId,
         baseHash,
       ]);
