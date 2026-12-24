@@ -9,11 +9,15 @@ import {
   DAG_PB_FOLDER_OTHER,
   DAG_PB_FOLDER_TRUNCATED,
   DAG_PB_FOLDER_WITH_METADATA,
+  DAG_PB_DATA_TWICE,
   DAG_PB_HAMT_SHARD,
+  DAG_PB_LINK_UNKNOWN_FIELD,
   DAG_PB_NO_DATA,
   DAG_PB_UNIXFS_RAW,
   DAG_PB_SYMLINK,
+  DAG_PB_UNIXFS_UNKNOWN_FIELD,
   DAG_PB_UNKNOWN_FIELD,
+  DAG_PB_UNKNOWN_LENGTH_DELIMITED_FIELD,
   RAW_INVALID_UTF8,
   RAW_TEXT,
 } from "./request-file-fixtures";
@@ -67,5 +71,12 @@ describe("classifyRequestFile", () => {
   test("dag-pb without UnixFS data or with unknown fields is RawNonJson", () => {
     assertKind(DAG_PB_NO_DATA, RequestFileKind.RawNonJson);
     assertKind(DAG_PB_UNKNOWN_FIELD, RequestFileKind.RawNonJson);
+    assertKind(DAG_PB_UNKNOWN_LENGTH_DELIMITED_FIELD, RequestFileKind.RawNonJson);
+    assertKind(DAG_PB_LINK_UNKNOWN_FIELD, RequestFileKind.RawNonJson);
+    assertKind(DAG_PB_UNIXFS_UNKNOWN_FIELD, RequestFileKind.RawNonJson);
+  });
+
+  test("dag-pb with Data twice is RawNonJson", () => {
+    assertKind(DAG_PB_DATA_TWICE, RequestFileKind.RawNonJson);
   });
 });

@@ -7,8 +7,9 @@ import {
   dataSourceMock,
   readFile,
 } from "matchstick-as/assembly/index";
-import { DataSourceContext } from "@graphprotocol/graph-ts";
+import { Bytes, DataSourceContext } from "@graphprotocol/graph-ts";
 import { handleParsedRequest } from "../src/marketplace/parsed-request-file";
+import { firstRequestFileContext } from "../src/marketplace/request-metadata";
 
 const UNHANDLED_TYPE = "[unhandled type]";
 
@@ -55,8 +56,16 @@ describe("Offchain ParsedRequest file data source", () => {
     assert.fieldEquals("ParsedRequest", requestId, "tool", UNHANDLED_TYPE);
   });
 
-  // Repeated invocations in one context are guarded. This does not model isolation
-  // between the bare-hash and metadata.json sources or cancel their polling.
+  // Repeated invocations in one context are guarded.
+  test("first source context carries the request id, the dag-pb CID and fetch=raw", () => {
+    const digest = "0x1111111111111111111111111111111111111111111111111111111111111111";
+    let ctx = firstRequestFileContext("0x1234", Bytes.fromHexString(digest));
+
+    assert.stringEquals("0x1234", ctx.getString("requestId"));
+    assert.stringEquals("f01701220" + digest.slice(2), ctx.getString("baseHash"));
+    assert.stringEquals("raw", ctx.getString("fetch"));
+  });
+
   test("idempotent: second call for the same requestId does not duplicate", () => {
     const requestId = "0x1234567890abcdef";
     const baseHash = "f01701220deadbeef";

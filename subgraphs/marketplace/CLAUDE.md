@@ -354,7 +354,7 @@ yarn codegen:celo
 
 All 7 manifests set `indexerHints: prune: 300` — graph-node retains only ~300 blocks of entity history. Time-travel queries (`block: {number: N}`) older than that fail; do not build tooling that relies on historical block state.
 
-Recovery grafts have been used to redeploy without a full resync (e.g. shipping the offchain-IPFS file-data-source parsing past a stalled IPFS region on Gnosis — see commit `7e63591`). The Gnosis manifest grafts from v6.4.1 (`QmYXRZ…`), but its `graft.block` is still v6.4.0's 41,657,728 and is not valid with that base: infra sets it to v6.4.1's own indexed head − 250 in a deploy commit, after pausing v6.4.1 or raising its retained history. Never clear `done_at` on v6.4.1 (the live base); resets go on the new deployment's rows. See README "Gnosis deploy: graft from v6.4.1". When adding a `graft:` block:
+Recovery grafts have been used to redeploy without a full resync (e.g. shipping the offchain-IPFS file-data-source parsing past a stalled IPFS region on Gnosis — see commit `7e63591`). For the current Gnosis graft and its deploy steps, see README "Gnosis deploy: graft from v6.4.1". When adding a `graft:` block:
 
 - `graft.block` must be within the prune window (~300 blocks) of the base deployment's head at deploy time, or graph-node cannot copy the base's entity history.
 - `graft.block` must also be at least `ETHEREUM_REORG_THRESHOLD` (default 250) below the base's head, or graph-node rejects it as "within the reorg threshold". With `prune: 300` that leaves a ~50-block window.

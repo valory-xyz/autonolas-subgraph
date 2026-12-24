@@ -29,6 +29,15 @@ export const DAG_PB_NO_DATA =
   "0x12350a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa120d6d657461646174612e6a736f6e1864";
 // File node followed by an unknown PBNode field 9.
 export const DAG_PB_UNKNOWN_FIELD = "0x0a0208024801";
+// Folder whose metadata.json link carries an unknown PBLink field 4.
+export const DAG_PB_LINK_UNKNOWN_FIELD =
+  "0x12370a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa120d6d657461646174612e6a736f6e186420010a020801";
+// File node preceded by an empty unknown length-delimited PBNode field 5.
+export const DAG_PB_UNKNOWN_LENGTH_DELIMITED_FIELD = "0x2a000a020802";
+// File node with its Data field twice.
+export const DAG_PB_DATA_TWICE = "0x0a0208020a020802";
+// File node whose UnixFS Data carries an unknown field 9.
+export const DAG_PB_UNIXFS_UNKNOWN_FIELD = "0x0a0408024801";
 // DAG_PB_FOLDER_WITH_METADATA cut off inside the link's hash.
 export const DAG_PB_FOLDER_TRUNCATED =
   "0x12350a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";

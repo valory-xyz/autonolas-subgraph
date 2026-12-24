@@ -26,12 +26,8 @@ import {
   getOrCreateRequestsPerAgentOnchain,
 } from './utils';
 import { ParsedDeliveryFile } from '../generated/templates';
-import { CTX_BASE_HASH, DAG_PB_CID_PREFIX, queueRequestFile } from './marketplace/request-metadata';
+import { CTX_BASE_HASH, queueRequestFile, toDagPbCid } from './marketplace/request-metadata';
 import { CTX_DELIVER_ID, CTX_DELIVER_REQUEST } from './marketplace/delivery-metadata';
-
-function getIpfsHash(data: Bytes): string {
-  return DAG_PB_CID_PREFIX + data.toHexString().slice(2);
-}
 
 function isIpfsDigest(data: Bytes): boolean {
   if (data.length === 32) return true;
@@ -110,7 +106,7 @@ export function handleRequest(event: RequestEvent): void {
   global.save();
 
   // Persist the IPFS reference without fetching content in this handler.
-  let ipfsHash = getIpfsHash(event.params.data);
+  let ipfsHash = toDagPbCid(event.params.data);
 
   let requestToMechId = event.params.requestId.toHexString();
   let requestToMech = new RequestToMech(requestToMechId);
@@ -175,7 +171,7 @@ export function handleDeliver(event: DeliverEvent): void {
   let entity = new Deliver(deliveryId);
   let mechDelivery = new DeliverForMech(deliveryId);
 
-  let ipfsHash = getIpfsHash(event.params.data);
+  let ipfsHash = toDagPbCid(event.params.data);
 
   mechDelivery.requestId = event.params.requestId.toHexString();
   mechDelivery.ipfsHash = ipfsHash;

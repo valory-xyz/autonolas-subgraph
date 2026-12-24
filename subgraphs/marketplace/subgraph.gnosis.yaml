@@ -1,12 +1,6 @@
 specVersion: 1.2.0
-# Grafts from v6.4.1 (marketplace-gnosis-v6_4_1). NOT DEPLOYABLE AS IS: the
-# block below is still v6.4.0's, which is not valid with this base. Infra sets
-# it in a deploy commit to v6.4.1's own indexed head - 250 (graph-node's default
-# reorg threshold), after pausing v6.4.1 or raising its retained history
-# (prune: 300 leaves only minutes). Deploy only once v6.4.1 has caught up and
-# marketplace-gnosis points to it. Never clear done_at on v6.4.1, the live base;
-# reset rows on the new deployment instead. See README "Gnosis deploy: graft
-# from v6.4.1".
+# NOT DEPLOYABLE until infra sets graft.block for this base (v6.4.1); the block
+# below is v6.4.0's. See README "Gnosis deploy: graft from v6.4.1".
 graft:
   base: QmYXRZHr5pnuDtSjSU8ojATB9u86gwogrjVUa7azqtdscJ
   block: 41657728

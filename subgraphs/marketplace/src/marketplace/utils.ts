@@ -42,10 +42,10 @@ import {
 import { getFeeUnitFromMechFactory, convertFeeToUsd, calculateBaseNvmCreditsToUsd, calculateGnosisNvmCreditsToUsd } from './fee-utils';
 import {
   CTX_BASE_HASH,
-  DAG_PB_CID_PREFIX,
   RequestPayload,
   parseRequestPayload,
   queueRequestFile,
+  toDagPbCid,
 } from './request-metadata';
 import {
   CTX_DELIVER_ID,
@@ -444,10 +444,6 @@ export function getOrCreateDeliverForMarketplace(requestId: Bytes): DeliverForMa
   return marketplaceDeliver as DeliverForMarketplace;
 }
 
-function toIpfsHash(payload: Bytes): string {
-  return DAG_PB_CID_PREFIX + payload.toHexString().slice(2);
-}
-
 function readIpfsContent(route: string): Bytes | null {
   let metadataRoute = route + '/metadata.json';
   let metadataBytes = ipfs.cat(metadataRoute);
@@ -603,7 +599,7 @@ function attachRequestIpfs(
     return null;
   }
 
-  let baseHash = toIpfsHash(payload);
+  let baseHash = toDagPbCid(payload);
   let marketplaceRequest = getOrCreateRequestToMarketplace(requestId);
   marketplaceRequest.ipfsHashBytes = payload;
   marketplaceRequest.request = request.id;
@@ -622,7 +618,7 @@ export function attachDeliverIpfs(
     return null;
   }
 
-  let baseHash = toIpfsHash(payload);
+  let baseHash = toDagPbCid(payload);
   deliver.ipfsHashBytes = payload;
   return baseHash;
 }

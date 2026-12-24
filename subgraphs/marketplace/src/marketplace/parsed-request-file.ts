@@ -13,12 +13,9 @@ import {
 /**
  * Offchain file-data-source handler for a request's IPFS metadata.
  *
- * Each request queues one source on its raw CID (`queueRequestFile`, context carries
- * `fetch`). Those bytes are classified: JSON and raw non-JSON are parsed here; a dag-pb
- * folder with a metadata.json link or a dag-pb file node queues one follow-up on the dag-pb
- * CID (context without `fetch`), whose bytes are parsed as metadata. Sources without `fetch`
- * (follow-ups, and pending sources a graft copied from an older version) are parsed as-is.
- * graph-node fetches in the BACKGROUND, so an unavailable file never blocks a chain handler.
+ * A source with `fetch` holds raw-CID bytes, classified before parsing (README "IPFS Metadata
+ * Is Asynchronous"). graph-node fetches in the BACKGROUND, so an unavailable file never
+ * blocks a chain handler.
  *
  * Runs in its own causality region: it may only write entities declared for this template
  * (ParsedRequest) and cannot touch chain entities (Global/Sender/Request). The former
@@ -56,6 +53,12 @@ export function handleParsedRequest(content: Bytes): void {
         baseHash,
       ]);
       return;
+    }
+    if (kind == RequestFileKind.RawNonJson) {
+      log.info('Request {} file {} is not JSON or dag-pb, recording it as unhandled', [
+        requestId,
+        baseHash,
+      ]);
     }
   }
 

@@ -225,11 +225,11 @@ Request/delivery IPFS metadata, including legacy Gnosis AgentMech events, is fet
 - Each request queues **one** `ParsedRequestFile` source, on its raw CID `f01551220<digest>`, for both marketplace and legacy requests. Its context carries `fetch` = `raw`, and `handleParsedRequest` classifies the bytes it gets back (`src/marketplace/request-file-kind.ts`):
   - JSON (a raw upload): parsed into `ParsedRequest`.
   - A dag-pb folder with a link named exactly `metadata.json`: one follow-up source on `f01701220<digest>/metadata.json`.
-  - A dag-pb file node: one follow-up source on `f01701220<digest>`.
+  - A dag-pb file node (UnixFS File or Raw): one follow-up source on `f01701220<digest>`.
   - A dag-pb folder without `metadata.json`, a HAMT shard, a symlink or any other UnixFS type: nothing recorded, a warning logged.
   - Anything else (raw non-JSON, or bytes that don't decode strictly as dag-pb/UnixFS): recorded with `content` = the bytes and `prompt`/`tool` = `[unhandled type]`.
 
-  Follow-ups carry no `fetch` key and are parsed as metadata, as are sources without it copied by a graft from a version before this change. `ParsedRequest.hash` and the request's `ipfsHash` keep the `f01701220<digest>` form; the raw CID is only the fetch path. Requests indexed before this change keep their old sources until a full resync.
+  Follow-ups carry no `fetch` key and are parsed as metadata, as are sources without it copied by a graft from v6.4.1 or earlier. `ParsedRequest.hash` and the request's `ipfsHash` keep the `f01701220<digest>` form; the raw CID is only the fetch path. Requests indexed by v6.4.1 or earlier keep their old sources until a full resync.
 - **Known limit:** a request whose file can't be found on IPFS leaves at most one pending source, which graph-node retries forever. Nothing in the subgraph expires it, and the cleanup job does not remove it either, so the pending count still grows by one row per such request.
 - Legacy requests queue their source only the first time a request id is seen (legacy ids are `keccak(sender, data)`, so a sender re-posting the same data repeats the id; since v6.4.1 the repeat does not queue again, which would insert the immutable `ParsedRequest` twice). After a cleanup deletes a request's sources, that request stays without a `ParsedRequest`. Legacy deliveries schedule only `CID/<full decimal requestId>` (the `/metadata.json` subpath never resolved on Gnosis, so v6.4.0 dropped it).
 - Infra's file data source cleanup job (outside this repo) deletes done sources well below head. On Gnosis it also fetches pending `f01701220` sources by their raw CID and deletes those whose bytes don't match their path. It leaves raw CIDs (`f01551220`) alone, does not treat a raw source and its follow-up as twins, and skips files it can't fetch. It needs no change for one-source-per-request.
@@ -240,9 +240,7 @@ Request/delivery IPFS metadata, including legacy Gnosis AgentMech events, is fet
 `QmYXRZHr5pnuDtSjSU8ojATB9u86gwogrjVUa7azqtdscJ` (`marketplace-gnosis-v6_4_1`).
 Its `graft.block` is still v6.4.0's 41,657,728, which is **not** a valid pair
 with this base: the manifest cannot be deployed until infra sets the block in a
-deploy commit. (Earlier grafts: v6.4.1 from v6.4.0 `QmU5ea…` at 41,657,728;
-v6.4.0 from v6.3.1 `QmTYBZ…` at 39,999,545; v6.3.0 from `QmZncnn5…` at
-38,459,986.)
+deploy commit.
 
 1. Deploy only after v6.4.1 has caught up with the chain and the
    `marketplace-gnosis` proxy points to it.

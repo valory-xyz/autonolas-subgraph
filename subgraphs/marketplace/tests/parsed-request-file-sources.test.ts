@@ -118,9 +118,18 @@ test("first fetch parses JSON and raw bytes, and queues at most one dag-pb follo
   handleHex(DAG_PB_FOLDER_WITH_METADATA);
   assert.dataSourceCount("ParsedRequestFile", 2);
 
-  // A context missing the request keys is skipped rather than aborting.
+  // A context missing either request key is skipped rather than aborting.
   dataSourceMock.setContext(new DataSourceContext());
   handleParsedRequest(readFile(MECH_REQUEST));
+  let onlyRequestId = new DataSourceContext();
+  onlyRequestId.setString("requestId", "0x40");
+  dataSourceMock.setContext(onlyRequestId);
+  handleParsedRequest(readFile(MECH_REQUEST));
+  let onlyBaseHash = new DataSourceContext();
+  onlyBaseHash.setString("baseHash", "f01701220e0");
+  dataSourceMock.setContext(onlyBaseHash);
+  handleParsedRequest(readFile(MECH_REQUEST));
+  assert.notInStore("ParsedRequest", "0x40");
   assert.entityCount("ParsedRequest", 7);
 
   clearStore();
