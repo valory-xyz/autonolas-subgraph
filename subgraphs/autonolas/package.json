@@ -21,7 +21,7 @@
   "resolutions": {
     "**/@float-capital/float-subgraph-uncrashable/js-yaml": "4.3.2",
     "**/@graphprotocol/graph-cli/js-yaml": "3.15.2",
-    "axios": "1.18.0",
+    "axios": "1.22.0",
     "**/password-prompt/cross-spawn": "6.0.10",
     "cross-spawn": "7.1.2",
     "immutable": "5.1.8",
