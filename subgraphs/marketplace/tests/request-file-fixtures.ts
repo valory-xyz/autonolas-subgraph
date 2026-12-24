@@ -59,6 +59,8 @@ export const VARINT_OVERFLOW = "0x8a80808080808080808000020802";
 export const DAG_PB_UNIXFS_TYPE_CUT_OFF = "0x0a020882";
 // File node whose fixed64 filesize hides valid field-2 tags if the wire type is skipped silently.
 export const DAG_PB_UNIXFS_FIXED64_HIDES_FIELDS = "0x0a0b0802191000100010001000";
+// UnixFS Type 2^63-1: the largest i64, an unknown UnixFS type.
+export const DAG_PB_UNIXFS_TYPE_I64_MAX = "0x0a0a08ffffffffffffffff7f";
 // UnixFS Type 2^63: wraps to a negative i64 unless rejected.
 export const DAG_PB_UNIXFS_TYPE_OVER_I64 = "0x0a0b0880808080808080808001";
 // UnixFS Data with Data "abc" but no Type field.

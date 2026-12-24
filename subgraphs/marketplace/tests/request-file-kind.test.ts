@@ -19,6 +19,7 @@ import {
   DAG_PB_UNIXFS_NO_TYPE,
   DAG_PB_UNIXFS_RAW,
   DAG_PB_UNIXFS_TYPE_CUT_OFF,
+  DAG_PB_UNIXFS_TYPE_I64_MAX,
   DAG_PB_UNIXFS_TYPE_OVER_I64,
   DAG_PB_SYMLINK,
   DAG_PB_UNIXFS_UNKNOWN_FIELD,
@@ -102,6 +103,10 @@ describe("classifyRequestFile", () => {
     assertKind(DAG_PB_UNIXFS_NO_TYPE, RequestFileKind.RawNonJson);
     assertKind(DAG_PB_UNIXFS_WRONG_WIRE_TYPE, RequestFileKind.RawNonJson);
     assertKind(DAG_PB_UNIXFS_FIXED64_HIDES_FIELDS, RequestFileKind.RawNonJson);
+  });
+
+  test("a UnixFS Type up to i64 max is Unsupported, beyond it RawNonJson", () => {
+    assertKind(DAG_PB_UNIXFS_TYPE_I64_MAX, RequestFileKind.Unsupported);
     assertKind(DAG_PB_UNIXFS_TYPE_OVER_I64, RequestFileKind.RawNonJson);
   });
 
