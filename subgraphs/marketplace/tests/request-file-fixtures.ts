@@ -1,0 +1,39 @@
+// Bytes a raw-CID fetch can return for a request file. dag-pb blocks are protobuf PBNode
+// (Links = field 2, Data = field 1 holding a UnixFS message); each link points at a
+// made-up CIDv0 multihash (0x1220 + 32 × 0xaa) with Tsize 100.
+
+// Directory (UnixFS Type 1) with one link named "metadata.json".
+export const DAG_PB_FOLDER_WITH_METADATA =
+  "0x12350a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa120d6d657461646174612e6a736f6e18640a020801";
+// Directory with one link named "other.json".
+export const DAG_PB_FOLDER_OTHER =
+  "0x12320a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa120a6f746865722e6a736f6e18640a020801";
+// Directory with one link named "metadata.json.bak".
+export const DAG_PB_FOLDER_METADATA_BAK =
+  "0x12390a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa12116d657461646174612e6a736f6e2e62616b18640a020801";
+// Directory with one link named "Metadata.json".
+export const DAG_PB_FOLDER_CAPITALISED_METADATA =
+  "0x12350a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa120d4d657461646174612e6a736f6e18640a020801";
+// File (UnixFS Type 2) holding '{"prompt": "p", "tool": "t"}', filesize 28.
+export const DAG_PB_FILE =
+  "0x0a220802121c7b2270726f6d7074223a202270222c2022746f6f6c223a202274227d181c";
+// UnixFS Type 0 (Raw) holding "abc".
+export const DAG_PB_UNIXFS_RAW = "0x0a0708001203616263";
+// HAMTShard (UnixFS Type 5, fanout 256) with a link "00metadata.json".
+export const DAG_PB_HAMT_SHARD =
+  "0x12370a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa120f30306d657461646174612e6a736f6e18640a050805308002";
+// Symlink (UnixFS Type 4) to "/a".
+export const DAG_PB_SYMLINK = "0x0a06080412022f61";
+// A metadata.json link but no Data field, so not UnixFS.
+export const DAG_PB_NO_DATA =
+  "0x12350a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa120d6d657461646174612e6a736f6e1864";
+// File node followed by an unknown PBNode field 9.
+export const DAG_PB_UNKNOWN_FIELD = "0x0a0208024801";
+// DAG_PB_FOLDER_WITH_METADATA cut off inside the link's hash.
+export const DAG_PB_FOLDER_TRUNCATED =
+  "0x12350a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+// DAG_PB_FILE cut off inside the file data.
+export const DAG_PB_FILE_TRUNCATED = "0x0a220802121c7b2270726f6d";
+// "Will it rain tomorrow?"
+export const RAW_TEXT = "0x57696c6c206974207261696e20746f6d6f72726f773f";
+export const RAW_INVALID_UTF8 = "0xfffe0080";

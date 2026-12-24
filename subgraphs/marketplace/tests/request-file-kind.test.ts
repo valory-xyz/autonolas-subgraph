@@ -1,0 +1,71 @@
+import { assert, describe, test, readFile } from "matchstick-as/assembly/index";
+import { Bytes } from "@graphprotocol/graph-ts";
+import { RequestFileKind, classifyRequestFile } from "../src/marketplace/request-file-kind";
+import {
+  DAG_PB_FILE,
+  DAG_PB_FILE_TRUNCATED,
+  DAG_PB_FOLDER_CAPITALISED_METADATA,
+  DAG_PB_FOLDER_METADATA_BAK,
+  DAG_PB_FOLDER_OTHER,
+  DAG_PB_FOLDER_TRUNCATED,
+  DAG_PB_FOLDER_WITH_METADATA,
+  DAG_PB_HAMT_SHARD,
+  DAG_PB_NO_DATA,
+  DAG_PB_UNIXFS_RAW,
+  DAG_PB_SYMLINK,
+  DAG_PB_UNKNOWN_FIELD,
+  RAW_INVALID_UTF8,
+  RAW_TEXT,
+} from "./request-file-fixtures";
+
+function assertKind(hex: string, expected: RequestFileKind): void {
+  assert.i32Equals(expected, classifyRequestFile(Bytes.fromHexString(hex)));
+}
+
+describe("classifyRequestFile", () => {
+  test("JSON metadata is Json", () => {
+    assert.i32Equals(
+      RequestFileKind.Json,
+      classifyRequestFile(readFile("tests/ipfs_mocks/mech-request.json"))
+    );
+  });
+
+  test("dag-pb directory with a metadata.json link is FolderWithMetadata", () => {
+    assertKind(DAG_PB_FOLDER_WITH_METADATA, RequestFileKind.FolderWithMetadata);
+  });
+
+  test("dag-pb directory without a metadata.json link is Unsupported", () => {
+    assertKind(DAG_PB_FOLDER_OTHER, RequestFileKind.Unsupported);
+  });
+
+  test("link names that only resemble metadata.json are not matched", () => {
+    assertKind(DAG_PB_FOLDER_METADATA_BAK, RequestFileKind.Unsupported);
+    assertKind(DAG_PB_FOLDER_CAPITALISED_METADATA, RequestFileKind.Unsupported);
+  });
+
+  test("dag-pb File and UnixFS Raw nodes are FileNode", () => {
+    assertKind(DAG_PB_FILE, RequestFileKind.FileNode);
+    assertKind(DAG_PB_UNIXFS_RAW, RequestFileKind.FileNode);
+  });
+
+  test("HAMT shard and symlink are Unsupported", () => {
+    assertKind(DAG_PB_HAMT_SHARD, RequestFileKind.Unsupported);
+    assertKind(DAG_PB_SYMLINK, RequestFileKind.Unsupported);
+  });
+
+  test("raw text and invalid UTF-8 are RawNonJson", () => {
+    assertKind(RAW_TEXT, RequestFileKind.RawNonJson);
+    assertKind(RAW_INVALID_UTF8, RequestFileKind.RawNonJson);
+    assertKind("0x", RequestFileKind.RawNonJson);
+  });
+
+  test("cut-off dag-pb bytes are RawNonJson", () => {
+    assertKind(DAG_PB_FOLDER_TRUNCATED, RequestFileKind.RawNonJson);
+    assertKind(DAG_PB_FILE_TRUNCATED, RequestFileKind.RawNonJson);
+  });
+
+  test("dag-pb without UnixFS data or with unknown fields is RawNonJson", () => {
+    assertKind(DAG_PB_NO_DATA, RequestFileKind.RawNonJson);
+    assertKind(DAG_PB_UNKNOWN_FIELD, RequestFileKind.RawNonJson);
+  });
+});
