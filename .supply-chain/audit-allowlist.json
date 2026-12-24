@@ -555,7 +555,7 @@
       "ghsa": "GHSA-hmw2-7cc7-3qxx",
       "package": "form-data",
       "severity": "high",
-      "reason": "Surfaced 2026-06-18 — newly published advisory. Transitive of @graphprotocol/graph-cli 0.64.0 (request > form-data) in autonolas + autonolas-base only. Fixed only by the Tier 3 Wave 3 migration off graph-cli 0.64.0. Re-evaluate after Wave 3 lands.",
+      "reason": "Surfaced 2026-06-18 — newly published advisory. Transitive of @graphprotocol/graph-cli 0.64.0 in autonolas + autonolas-base only, by two paths: request > form-data 2.3.3 and sync-request > then-request > form-data 2.5.1. Patched in 2.5.6, which then-request (^2.2.0) allows; request (~2.3.2) needs a resolution outside its range or the Tier 3 Wave 3 migration off graph-cli 0.64.0. Re-evaluate after Wave 3 lands.",
       "added": "2026-06-18",
       "review": "2026-09-16"
     },
@@ -582,7 +582,7 @@
       "ghsa": "GHSA-mp2f-45pm-3cg9",
       "package": "decompress",
       "severity": "critical",
-      "reason": "Surfaced 2026-07 — newly published advisory (Zip Slip: archive extraction can create files/links outside the target directory). Transitive of @graphprotocol/graph-cli (graph-cli > decompress); decompress <=4.2.1 has no patched version (fix in <0.0.0). graph-cli calls decompress only in `graph node`, to unpack a downloaded graph-node release; see 1253814. Fixed only when graph-cli upstream drops/replaces decompress / Tier 3 Wave 3. Re-evaluate then.",
+      "reason": "Surfaced 2026-07 — newly published advisory (Zip Slip: archive extraction can create files/links outside the target directory). Transitive of @graphprotocol/graph-cli (graph-cli > decompress); decompress <=4.2.1 has no patched version (fix in <0.0.0). graph-cli calls decompress only in `graph node`, to unpack a downloaded graph-node release; see 1253814. Re-review when graph-cli drops decompress or a fixed version ships.",
       "added": "2026-07-07",
       "review": "2026-10-05"
     },
