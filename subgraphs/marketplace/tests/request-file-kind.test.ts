@@ -15,8 +15,11 @@ import {
   DAG_PB_HAMT_SHARD,
   DAG_PB_LINK_UNKNOWN_FIELD,
   DAG_PB_NO_DATA,
+  DAG_PB_UNIXFS_FIXED64_HIDES_FIELDS,
   DAG_PB_UNIXFS_NO_TYPE,
   DAG_PB_UNIXFS_RAW,
+  DAG_PB_UNIXFS_TYPE_CUT_OFF,
+  DAG_PB_UNIXFS_TYPE_OVER_I64,
   DAG_PB_SYMLINK,
   DAG_PB_UNIXFS_UNKNOWN_FIELD,
   DAG_PB_UNIXFS_WRONG_WIRE_TYPE,
@@ -92,11 +95,14 @@ describe("classifyRequestFile", () => {
     assertKind(VARINT_CUT_OFF_TAG, RequestFileKind.RawNonJson);
     assertKind(VARINT_CUT_OFF_LENGTH, RequestFileKind.RawNonJson);
     assertKind(VARINT_OVERFLOW, RequestFileKind.RawNonJson);
+    assertKind(DAG_PB_UNIXFS_TYPE_CUT_OFF, RequestFileKind.RawNonJson);
   });
 
   test("UnixFS Data without a Type or with a field on an unsupported wire type is RawNonJson", () => {
     assertKind(DAG_PB_UNIXFS_NO_TYPE, RequestFileKind.RawNonJson);
     assertKind(DAG_PB_UNIXFS_WRONG_WIRE_TYPE, RequestFileKind.RawNonJson);
+    assertKind(DAG_PB_UNIXFS_FIXED64_HIDES_FIELDS, RequestFileKind.RawNonJson);
+    assertKind(DAG_PB_UNIXFS_TYPE_OVER_I64, RequestFileKind.RawNonJson);
   });
 
   test("dag-pb with Data twice is RawNonJson", () => {

@@ -55,6 +55,12 @@ export const VARINT_CUT_OFF_TAG = "0x80";
 export const VARINT_CUT_OFF_LENGTH = "0x0a80";
 // File node whose Data tag is an 11-byte varint: decodes as a valid node only past 64 bits.
 export const VARINT_OVERFLOW = "0x8a80808080808080808000020802";
+// UnixFS Data whose Type varint is cut off: reads as Type 0 (Raw) if the cut-off is ignored.
+export const DAG_PB_UNIXFS_TYPE_CUT_OFF = "0x0a020882";
+// File node whose fixed64 filesize hides valid field-2 tags if the wire type is skipped silently.
+export const DAG_PB_UNIXFS_FIXED64_HIDES_FIELDS = "0x0a0b0802191000100010001000";
+// UnixFS Type 2^63: wraps to a negative i64 unless rejected.
+export const DAG_PB_UNIXFS_TYPE_OVER_I64 = "0x0a0b0880808080808080808001";
 // UnixFS Data with Data "abc" but no Type field.
 export const DAG_PB_UNIXFS_NO_TYPE = "0x0a051203616263";
 // File node whose UnixFS filesize (field 3) is sent with wire type 1 (fixed64).
