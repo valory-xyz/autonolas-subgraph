@@ -3,6 +3,7 @@ import { Bytes } from "@graphprotocol/graph-ts";
 import { RequestFileKind, classifyRequestFile } from "../src/marketplace/request-file-kind";
 import {
   DAG_PB_FILE,
+  DAG_PB_FILE_THEN_CUT_OFF_LINK,
   DAG_PB_FILE_TRUNCATED,
   DAG_PB_FOLDER_CAPITALISED_METADATA,
   DAG_PB_FOLDER_METADATA_FIRST,
@@ -82,6 +83,7 @@ describe("classifyRequestFile", () => {
   test("cut-off dag-pb bytes are RawNonJson", () => {
     assertKind(DAG_PB_FOLDER_TRUNCATED, RequestFileKind.RawNonJson);
     assertKind(DAG_PB_FILE_TRUNCATED, RequestFileKind.RawNonJson);
+    assertKind(DAG_PB_FILE_THEN_CUT_OFF_LINK, RequestFileKind.RawNonJson);
   });
 
   test("dag-pb without UnixFS data or with unknown fields is RawNonJson", () => {

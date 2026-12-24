@@ -590,21 +590,20 @@ function attachRequestIpfs(
   requestId: Bytes,
   payload: Bytes,
   request: Request
-): string | null {
+): bool {
   if (payload.length !== 32) {
     log.warning('Request {} has payload of length {}, skipping IPFS parsing.', [
       requestId.toHexString(),
       payload.length.toString(),
     ]);
-    return null;
+    return false;
   }
 
-  let baseHash = toDagPbCid(payload);
   let marketplaceRequest = getOrCreateRequestToMarketplace(requestId);
   marketplaceRequest.ipfsHashBytes = payload;
   marketplaceRequest.request = request.id;
   marketplaceRequest.save();
-  return baseHash;
+  return true;
 }
 
 export function attachDeliverIpfs(
@@ -766,7 +765,7 @@ export function processOnChainRequest(args: OnChainRequestArgs): void {
   // non-blocking, so unreachable/abusive IPFS hashes (staking-reward farming) can no longer
   // stall the chain head — they just fail in the background and the request stays unenriched.
   // (Replaces the former synchronous `parseRequestIpfs` → ipfs.cat, which blocked per hash.)
-  if (attachRequestIpfs(args.requestId, args.payload, request) === null) {
+  if (!attachRequestIpfs(args.requestId, args.payload, request)) {
     return;
   }
 

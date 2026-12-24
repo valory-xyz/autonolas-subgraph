@@ -238,21 +238,31 @@ Request/delivery IPFS metadata, including legacy Gnosis AgentMech events, is fet
 
 `subgraph.gnosis.yaml` grafts from v6.4.1,
 `QmYXRZHr5pnuDtSjSU8ojATB9u86gwogrjVUa7azqtdscJ` (`marketplace-gnosis-v6_4_1`).
-Its `graft.block` is still v6.4.0's 41,657,728, which is **not** a valid pair
-with this base: the manifest cannot be deployed until infra sets the block in a
-deploy commit.
+Its `graft.block` is the placeholder `999999999`, above any real head, which
+Graph Node rejects: the manifest cannot be deployed until infra sets the block
+in a deploy commit.
 
 1. Deploy only after v6.4.1 has caught up with the chain and the
    `marketplace-gnosis` proxy points to it.
 2. Before picking the block, pause v6.4.1 or raise its retained history
    (infra's call). With `prune: 300` and the default reorg threshold of 250, a
-   block stays usable for only about 4–9 minutes on a running base.
-3. Pick the block as v6.4.1's **own indexed head − 250**, not the chain head.
-   Graph Node rejects a block within `ETHEREUM_REORG_THRESHOLD` of the base
-   head or below the base's earliest retained block. Set it in
-   `subgraph.gnosis.yaml` in a deploy commit.
-4. Never clear `done_at` in `data_sources$` on v6.4.1: it is the live base. Any
-   reset of file sources goes on the new deployment's rows.
+   block stays usable for only about 4–9 minutes on a running base. v6.4.1 is
+   serving the proxy, so a pause leaves consumers on stale data: resume it once
+   the copy has started (Graph Node does not prune a base while it is copied).
+3. Pick the block as v6.4.1's **own indexed head − 250**, not the chain head,
+   and set it in `subgraph.gnosis.yaml` in a deploy commit. Graph Node rejects a
+   block within `ETHEREUM_REORG_THRESHOLD` of the base head, but **not** one
+   below the base's earliest retained block: such a block deploys, and entity
+   versions already pruned from the base are silently missing from the copy.
+   Right before deploying, confirm the block is at or above v6.4.1's
+   `earliestBlock` in the indexing status.
+4. The graft copies `done_at` as is, but entities only up to `graft.block`, so
+   file sources v6.4.1 finished after that block arrive done with no entity.
+   Once the copy completes, pause the new deployment and set `done_at = NULL` in
+   its `sgdNN."data_sources$"` for the `ParsedRequestFile`/`ParsedDeliveryFile`
+   rows (by `manifest_idx`) with `done_at > graft.block` and
+   `lower(block_range) <= graft.block`, then resume it. Never clear `done_at` on
+   v6.4.1: it is the live base.
 5. Run `yarn graph codegen subgraph.gnosis.yaml`, `yarn build`,
    `yarn test:manifests`, and the Matchstick tests. Confirm the base schema is
    compatible and there is enough database space for the copy, then deploy to
@@ -260,8 +270,10 @@ deploy commit.
 6. Point infra's cleanup job at the new deployment too: the graft copies every
    source still pending on v6.4.1, including the old two-source rows.
 7. Wait until the new version reaches chain head, compare it with v6.4.1 at a
-   common block, and check that new requests uploaded as raw get their prompt
-   and tool; only then switch the `marketplace-gnosis` proxy.
+   common block, and check that new requests get their prompt and tool for both
+   a raw JSON upload and a folder upload with `metadata.json`, each with
+   `ParsedRequest.hash` = `f01701220<digest>`; only then switch the
+   `marketplace-gnosis` proxy.
 
 Grafting copies pending sources as they are: it does not retry metadata
 missed earlier or re-queue old requests on the raw CID. No Graph Node or shared

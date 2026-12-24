@@ -356,7 +356,7 @@ All 7 manifests set `indexerHints: prune: 300` — graph-node retains only ~300 
 
 Recovery grafts have been used to redeploy without a full resync (e.g. shipping the offchain-IPFS file-data-source parsing past a stalled IPFS region on Gnosis — see commit `7e63591`). For the current Gnosis graft and its deploy steps, see README "Gnosis deploy: graft from v6.4.1". When adding a `graft:` block:
 
-- `graft.block` must be within the prune window (~300 blocks) of the base deployment's head at deploy time, or graph-node cannot copy the base's entity history.
+- `graft.block` must be within the prune window (~300 blocks) of the base deployment's head at deploy time. graph-node does not check this: an older block deploys, and entity versions already pruned from the base are silently missing from the copy. Confirm the block is at or above the base's `earliestBlock` in the indexing status right before deploying.
 - `graft.block` must also be at least `ETHEREUM_REORG_THRESHOLD` (default 250) below the base's head, or graph-node rejects it as "within the reorg threshold". With `prune: 300` that leaves a ~50-block window.
 - The base deployment must be schema-compatible with the current schema — a base predating a schema field fails graph-node's compatibility check.
 - Add `grafting` to the manifest's `features:` list or the build fails.

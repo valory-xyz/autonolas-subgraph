@@ -44,6 +44,8 @@ export const DAG_PB_UNKNOWN_LENGTH_DELIMITED_FIELD = "0x2a000a020802";
 export const DAG_PB_DATA_TWICE = "0x0a0208020a020802";
 // File node whose UnixFS Data carries an unknown field 9.
 export const DAG_PB_UNIXFS_UNKNOWN_FIELD = "0x0a0408024801";
+// Valid File Data followed by a Links field whose 10 declared bytes are missing.
+export const DAG_PB_FILE_THEN_CUT_OFF_LINK = "0x0a020802120a";
 // DAG_PB_FOLDER_WITH_METADATA cut off inside the link's hash.
 export const DAG_PB_FOLDER_TRUNCATED =
   "0x12350a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
