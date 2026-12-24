@@ -54,7 +54,7 @@ export const DAG_PB_FILE_WITH_MODE = "0x0a0408023800";
 export const DAG_PB_FILE_WITH_MTIME = "0x0a0408024200";
 // PBNode Links sent as a varint, then File Data.
 export const DAG_PB_LINKS_AS_VARINT = "0x10000a020802";
-// Directory whose link carries its Name as a varint.
+// Directory whose one link has an empty Hash, Tsize 0 and its Name sent as a varint.
 export const DAG_PB_LINK_NAME_AS_VARINT = "0x12060a00100018000a020801";
 // DAG_PB_FOLDER_WITH_METADATA cut off inside the link's hash.
 export const DAG_PB_FOLDER_TRUNCATED =
