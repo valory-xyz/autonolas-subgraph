@@ -149,8 +149,8 @@ export function handleRequest(event: RequestEvent): void {
 
   // File handlers cannot update Global/Sender.totalPredictRequests. Existing
   // grafted values are retained; derive new prediction counts from ParsedRequest.
-  // A repeated id carries the same data, so its metadata sources were already
-  // queued. Queueing them again would insert the immutable ParsedRequest twice
+  // A repeated id carries the same data, so its metadata source was already
+  // queued. Queueing it again would insert the immutable ParsedRequest twice
   // (file handlers cannot see each other's writes to deduplicate it).
   if (!isRepeatRequest) {
     queueRequestMetadata(entity.id, event.params.data);

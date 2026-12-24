@@ -26,7 +26,7 @@ import {
 export function handleParsedRequest(content: Bytes): void {
   let ctx = dataSource.context();
   if (!ctx.isSet(CTX_REQUEST_ID) || !ctx.isSet(CTX_BASE_HASH)) {
-    log.warning('ParsedRequestFile has no request context, skipping', []);
+    log.error('ParsedRequestFile {} has no request context, skipping', [dataSource.stringParam()]);
     return;
   }
   let requestId = ctx.getString(CTX_REQUEST_ID);

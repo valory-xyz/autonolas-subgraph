@@ -56,7 +56,6 @@ describe("Offchain ParsedRequest file data source", () => {
     assert.fieldEquals("ParsedRequest", requestId, "tool", UNHANDLED_TYPE);
   });
 
-  // Repeated invocations in one context are guarded.
   test("first source context carries the request id, the dag-pb CID and fetch=raw", () => {
     const digest = "0x1111111111111111111111111111111111111111111111111111111111111111";
     let ctx = firstRequestFileContext("0x1234", Bytes.fromHexString(digest));

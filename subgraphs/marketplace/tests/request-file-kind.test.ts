@@ -5,6 +5,8 @@ import {
   DAG_PB_FILE,
   DAG_PB_FILE_TRUNCATED,
   DAG_PB_FOLDER_CAPITALISED_METADATA,
+  DAG_PB_FOLDER_METADATA_FIRST,
+  DAG_PB_FOLDER_METADATA_LAST,
   DAG_PB_FOLDER_METADATA_BAK,
   DAG_PB_FOLDER_OTHER,
   DAG_PB_FOLDER_TRUNCATED,
@@ -13,13 +15,18 @@ import {
   DAG_PB_HAMT_SHARD,
   DAG_PB_LINK_UNKNOWN_FIELD,
   DAG_PB_NO_DATA,
+  DAG_PB_UNIXFS_NO_TYPE,
   DAG_PB_UNIXFS_RAW,
   DAG_PB_SYMLINK,
   DAG_PB_UNIXFS_UNKNOWN_FIELD,
+  DAG_PB_UNIXFS_WRONG_WIRE_TYPE,
   DAG_PB_UNKNOWN_FIELD,
   DAG_PB_UNKNOWN_LENGTH_DELIMITED_FIELD,
   RAW_INVALID_UTF8,
   RAW_TEXT,
+  VARINT_CUT_OFF_LENGTH,
+  VARINT_CUT_OFF_TAG,
+  VARINT_OVERFLOW,
 } from "./request-file-fixtures";
 
 function assertKind(hex: string, expected: RequestFileKind): void {
@@ -36,6 +43,11 @@ describe("classifyRequestFile", () => {
 
   test("dag-pb directory with a metadata.json link is FolderWithMetadata", () => {
     assertKind(DAG_PB_FOLDER_WITH_METADATA, RequestFileKind.FolderWithMetadata);
+  });
+
+  test("a metadata.json link is found among several links, first or last", () => {
+    assertKind(DAG_PB_FOLDER_METADATA_FIRST, RequestFileKind.FolderWithMetadata);
+    assertKind(DAG_PB_FOLDER_METADATA_LAST, RequestFileKind.FolderWithMetadata);
   });
 
   test("dag-pb directory without a metadata.json link is Unsupported", () => {
@@ -74,6 +86,17 @@ describe("classifyRequestFile", () => {
     assertKind(DAG_PB_UNKNOWN_LENGTH_DELIMITED_FIELD, RequestFileKind.RawNonJson);
     assertKind(DAG_PB_LINK_UNKNOWN_FIELD, RequestFileKind.RawNonJson);
     assertKind(DAG_PB_UNIXFS_UNKNOWN_FIELD, RequestFileKind.RawNonJson);
+  });
+
+  test("varints cut off at the end of the bytes or longer than 64 bits are RawNonJson", () => {
+    assertKind(VARINT_CUT_OFF_TAG, RequestFileKind.RawNonJson);
+    assertKind(VARINT_CUT_OFF_LENGTH, RequestFileKind.RawNonJson);
+    assertKind(VARINT_OVERFLOW, RequestFileKind.RawNonJson);
+  });
+
+  test("UnixFS Data without a Type or with a field on an unsupported wire type is RawNonJson", () => {
+    assertKind(DAG_PB_UNIXFS_NO_TYPE, RequestFileKind.RawNonJson);
+    assertKind(DAG_PB_UNIXFS_WRONG_WIRE_TYPE, RequestFileKind.RawNonJson);
   });
 
   test("dag-pb with Data twice is RawNonJson", () => {

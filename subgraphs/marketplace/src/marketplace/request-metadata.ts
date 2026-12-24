@@ -20,6 +20,10 @@ export function toDagPbCid(digest: Bytes): string {
   return DAG_PB_CID_PREFIX + digest.toHexString().slice(2);
 }
 
+export function toRawCid(digest: Bytes): string {
+  return RAW_CID_PREFIX + digest.toHexString().slice(2);
+}
+
 function requestFileContext(requestId: string, baseHash: string): DataSourceContext {
   let ctx = new DataSourceContext();
   ctx.setString(CTX_REQUEST_ID, requestId);
@@ -35,10 +39,7 @@ export function firstRequestFileContext(requestId: string, digest: Bytes): DataS
 
 // The one source a request queues on the chain side: its raw CID, whatever the upload layout.
 export function queueRequestFile(requestId: string, digest: Bytes): void {
-  ParsedRequestFile.createWithContext(
-    RAW_CID_PREFIX + digest.toHexString().slice(2),
-    firstRequestFileContext(requestId, digest)
-  );
+  ParsedRequestFile.createWithContext(toRawCid(digest), firstRequestFileContext(requestId, digest));
 }
 
 // A dag-pb follow-up queued by the file handler; its bytes are parsed, not classified again.

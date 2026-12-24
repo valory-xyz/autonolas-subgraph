@@ -5,6 +5,12 @@
 // Directory (UnixFS Type 1) with one link named "metadata.json".
 export const DAG_PB_FOLDER_WITH_METADATA =
   "0x12350a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa120d6d657461646174612e6a736f6e18640a020801";
+// Directory with links "metadata.json" then "other.json".
+export const DAG_PB_FOLDER_METADATA_FIRST =
+  "0x12350a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa120d6d657461646174612e6a736f6e186412320a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa120a6f746865722e6a736f6e18640a020801";
+// Directory with links "a.json" then "metadata.json".
+export const DAG_PB_FOLDER_METADATA_LAST =
+  "0x122e0a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa1206612e6a736f6e186412350a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa120d6d657461646174612e6a736f6e18640a020801";
 // Directory with one link named "other.json".
 export const DAG_PB_FOLDER_OTHER =
   "0x12320a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa120a6f746865722e6a736f6e18640a020801";
@@ -43,6 +49,16 @@ export const DAG_PB_FOLDER_TRUNCATED =
   "0x12350a221220aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 // DAG_PB_FILE cut off inside the file data.
 export const DAG_PB_FILE_TRUNCATED = "0x0a220802121c7b2270726f6d";
+// A lone continuation byte: the first tag's varint is cut off.
+export const VARINT_CUT_OFF_TAG = "0x80";
+// A Data tag whose length varint is cut off.
+export const VARINT_CUT_OFF_LENGTH = "0x0a80";
+// An 11-byte tag varint, longer than any u64.
+export const VARINT_OVERFLOW = "0xffffffffffffffffffff01";
+// UnixFS Data with Data "abc" but no Type field.
+export const DAG_PB_UNIXFS_NO_TYPE = "0x0a051203616263";
+// File node whose UnixFS filesize (field 3) is sent with wire type 1 (fixed64).
+export const DAG_PB_UNIXFS_WRONG_WIRE_TYPE = "0x0a0b0802190000000000000000";
 // "Will it rain tomorrow?"
 export const RAW_TEXT = "0x57696c6c206974207261696e20746f6d6f72726f773f";
 export const RAW_INVALID_UTF8 = "0xfffe0080";

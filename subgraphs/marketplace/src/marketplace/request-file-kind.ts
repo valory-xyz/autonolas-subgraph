@@ -18,6 +18,15 @@ export const METADATA_FILE_NAME = 'metadata.json';
 const WIRE_VARINT: u32 = 0;
 const WIRE_LENGTH_DELIMITED: u32 = 2;
 
+// Field numbers (dag-pb.proto, unixfs.proto).
+const PBLINK_HASH: u64 = 1;
+const PBLINK_NAME: u64 = 2;
+const PBLINK_TSIZE: u64 = 3;
+const PBNODE_DATA: u64 = 1;
+const PBNODE_LINKS: u64 = 2;
+const UNIXFS_TYPE: u64 = 1;
+const UNIXFS_LAST_FIELD: u64 = 8;
+
 // UnixFS Data.Type values (unixfs.proto).
 const UNIXFS_RAW: u64 = 0;
 const UNIXFS_DIRECTORY: u64 = 1;
@@ -28,6 +37,8 @@ class ProtoReader {
   pos: i32;
   end: i32;
   ok: bool;
+  field: u64 = 0;
+  wireType: u32 = 0;
 
   constructor(bytes: Bytes, start: i32, end: i32) {
     this.bytes = bytes;
@@ -36,8 +47,14 @@ class ProtoReader {
     this.ok = true;
   }
 
-  atEnd(): bool {
-    return this.pos >= this.end;
+  // Reads the next tag into `field` and `wireType`; false at the end or once malformed.
+  nextField(): bool {
+    if (!this.ok || this.pos >= this.end) return false;
+    let tag = this.readVarint();
+    if (!this.ok) return false;
+    this.field = tag >> 3;
+    this.wireType = (tag & 7) as u32;
+    return true;
   }
 
   readVarint(): u64 {
@@ -53,7 +70,8 @@ class ProtoReader {
     return 0;
   }
 
-  // Returns the start of a length-delimited field and moves past it; -1 if it overruns.
+  // Returns the start of a length-delimited field and moves past it; -1 if its length is
+  // malformed or overruns.
   readLengthDelimited(): i32 {
     let length = this.readVarint();
     if (!this.ok || length > ((this.end - this.pos) as u64)) {
@@ -90,54 +108,50 @@ function nameIsMetadataFile(bytes: Bytes, start: i32, end: i32): bool {
   return true;
 }
 
-const LINK_MALFORMED: i32 = -1;
-const LINK_OTHER: i32 = 0;
-const LINK_METADATA_FILE: i32 = 1;
-
-// PBLink: Hash = 1 (bytes), Name = 2 (string), Tsize = 3 (varint).
-function decodeLink(bytes: Bytes, start: i32, end: i32): i32 {
-  let reader = new ProtoReader(bytes, start, end);
-  let isMetadata = false;
-  while (reader.ok && !reader.atEnd()) {
-    let tag = reader.readVarint();
-    if (!reader.ok) break;
-    let field = tag >> 3;
-    let wireType = (tag & 7) as u32;
-    if (field == 1 && wireType == WIRE_LENGTH_DELIMITED) {
-      reader.readLengthDelimited();
-    } else if (field == 2 && wireType == WIRE_LENGTH_DELIMITED) {
-      let nameStart = reader.readLengthDelimited();
-      if (reader.ok) isMetadata = nameIsMetadataFile(bytes, nameStart, reader.pos);
-    } else if (field == 3 && wireType == WIRE_VARINT) {
-      reader.readVarint();
-    } else {
-      return LINK_MALFORMED;
-    }
-  }
-  if (!reader.ok) return LINK_MALFORMED;
-  return isMetadata ? LINK_METADATA_FILE : LINK_OTHER;
+enum LinkKind {
+  Malformed,
+  Other,
+  MetadataFile,
 }
 
-// PBNode: Data = 1 (bytes, at most once), Links = 2 (repeated PBLink). Unknown fields reject.
+function decodeLink(bytes: Bytes, start: i32, end: i32): LinkKind {
+  let reader = new ProtoReader(bytes, start, end);
+  let isMetadata = false;
+  while (reader.nextField()) {
+    let field = reader.field;
+    let wireType = reader.wireType;
+    if (field == PBLINK_HASH && wireType == WIRE_LENGTH_DELIMITED) {
+      reader.readLengthDelimited();
+    } else if (field == PBLINK_NAME && wireType == WIRE_LENGTH_DELIMITED) {
+      let nameStart = reader.readLengthDelimited();
+      if (reader.ok) isMetadata = nameIsMetadataFile(bytes, nameStart, reader.pos);
+    } else if (field == PBLINK_TSIZE && wireType == WIRE_VARINT) {
+      reader.readVarint();
+    } else {
+      return LinkKind.Malformed;
+    }
+  }
+  if (!reader.ok) return LinkKind.Malformed;
+  return isMetadata ? LinkKind.MetadataFile : LinkKind.Other;
+}
+
+// Data at most once, Links repeated; unknown fields reject.
 function decodeDagPbNode(bytes: Bytes): DagPbNode | null {
   let node = new DagPbNode();
   let reader = new ProtoReader(bytes, 0, bytes.length);
-  while (reader.ok && !reader.atEnd()) {
-    let tag = reader.readVarint();
-    if (!reader.ok) break;
-    let field = tag >> 3;
-    let wireType = (tag & 7) as u32;
-    if (wireType != WIRE_LENGTH_DELIMITED) return null;
+  while (reader.nextField()) {
+    let field = reader.field;
+    if (reader.wireType != WIRE_LENGTH_DELIMITED) return null;
     let start = reader.readLengthDelimited();
     if (!reader.ok) break;
-    if (field == 1) {
+    if (field == PBNODE_DATA) {
       if (node.dataStart >= 0) return null;
       node.dataStart = start;
       node.dataEnd = reader.pos;
-    } else if (field == 2) {
+    } else if (field == PBNODE_LINKS) {
       let link = decodeLink(bytes, start, reader.pos);
-      if (link == LINK_MALFORMED) return null;
-      if (link == LINK_METADATA_FILE) node.hasMetadataLink = true;
+      if (link == LinkKind.Malformed) return null;
+      if (link == LinkKind.MetadataFile) node.hasMetadataLink = true;
     } else {
       return null;
     }
@@ -146,19 +160,17 @@ function decodeDagPbNode(bytes: Bytes): DagPbNode | null {
   return node;
 }
 
-// UnixFS Data: Type = 1 (varint, required); fields 2-8 are read only to validate the message.
+// Type is required; the other known fields are read only to validate the message.
 // Returns the type, or -1 if the message is malformed.
 function decodeUnixFsType(bytes: Bytes, start: i32, end: i32): i64 {
   let reader = new ProtoReader(bytes, start, end);
   let unixFsType: i64 = -1;
-  while (reader.ok && !reader.atEnd()) {
-    let tag = reader.readVarint();
-    if (!reader.ok) break;
-    let field = tag >> 3;
-    let wireType = (tag & 7) as u32;
-    if (field == 1 && wireType == WIRE_VARINT) {
+  while (reader.nextField()) {
+    let field = reader.field;
+    let wireType = reader.wireType;
+    if (field == UNIXFS_TYPE && wireType == WIRE_VARINT) {
       unixFsType = reader.readVarint() as i64;
-    } else if (field >= 2 && field <= 8) {
+    } else if (field > UNIXFS_TYPE && field <= UNIXFS_LAST_FIELD) {
       reader.skip(wireType);
     } else {
       return -1;
