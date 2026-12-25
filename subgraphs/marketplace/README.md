@@ -258,11 +258,28 @@ in a deploy commit.
    `earliestBlock` in the indexing status.
 4. The graft copies `done_at` as is, but entities only up to `graft.block`, so
    file sources v6.4.1 finished after that block arrive done with no entity.
-   Once the copy completes, pause the new deployment and set `done_at = NULL` in
-   its `sgdNN."data_sources$"` for the `ParsedRequestFile`/`ParsedDeliveryFile`
-   rows (by `manifest_idx`) with `done_at > graft.block` and
-   `lower(block_range) <= graft.block`, then resume it. Never clear `done_at` on
-   v6.4.1: it is the live base.
+   Once the copy completes, pause the new deployment, clear `done_at` with the
+   query below on its own `sgdNN` schema, then resume it. Only clear rows whose
+   entity is missing: the new deployment can finish copied sources before it is
+   paused, and running one of those again inserts its immutable entity twice.
+   Never clear `done_at` on v6.4.1: it is the live base.
+
+   ```sql
+   -- :request_idx / :delivery_idx are the manifest_idx of
+   -- ParsedRequestFile / ParsedDeliveryFile in the new deployment
+   update sgdNN."data_sources$" ds set done_at = null
+   where ds.done_at > :graft_block
+     and lower(ds.block_range) <= :graft_block
+     and (
+       (ds.manifest_idx = :request_idx and not exists (
+         select 1 from sgdNN.parsed_request e
+         where e.id = ds.context->'requestId'->>'data'))
+       or
+       (ds.manifest_idx = :delivery_idx and not exists (
+         select 1 from sgdNN.parsed_delivery e
+         where e.id = decode(substr(ds.context->'deliverId'->>'data', 3), 'hex')))
+     );
+   ```
 5. Run `yarn graph codegen subgraph.gnosis.yaml`, `yarn build`,
    `yarn test:manifests`, and the Matchstick tests. Confirm the base schema is
    compatible and there is enough database space for the copy, then deploy to
