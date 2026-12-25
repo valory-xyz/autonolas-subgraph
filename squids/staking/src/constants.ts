@@ -21,7 +21,7 @@ export const CHAINS: Record<ChainName, ChainConfig> = {
     chainId: 4663,
     portalDataset: "https://portal.sqd.dev/datasets/robinhood-mainnet",
     portalRequiresApiKey: true,
-    defaultRpc: "https://rpc-gate.autonolas.tech/robinhood-rpc/",
+    defaultRpc: "https://proxy.autonolas.tech/robinhood-rpc/",
     // First block with factory bytecode, verified against archive RPC.
     startBlock: 58_661_778,
     stakingFactory: "0x1bd1505b711fb58c54ca3712e6bef47a133892d9",
@@ -47,7 +47,7 @@ export const CHAINS: Record<ChainName, ChainConfig> = {
     chainId: 137,
     portalDataset: "https://portal.sqd.dev/datasets/polygon-mainnet",
     portalRequiresApiKey: false,
-    defaultRpc: "https://rpc-gate.autonolas.tech/polygon-rpc/",
+    defaultRpc: "https://proxy.autonolas.tech/blockpi-polygon-rpc-archive/",
     // Retain Studio's replay boundary: factory deployed at 59,560,456, but
     // its nonce remained 1 through 70M (review #174), so no instances are skipped.
     // OLAS matches Studio shared/constants.ts.

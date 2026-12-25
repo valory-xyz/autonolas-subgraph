@@ -551,20 +551,11 @@
       "review": "2026-09-16"
     },
     {
-      "id": 1120743,
-      "ghsa": "GHSA-hmw2-7cc7-3qxx",
-      "package": "form-data",
-      "severity": "high",
-      "reason": "Surfaced 2026-06-18 — newly published advisory. Transitive of @graphprotocol/graph-cli (gluegun > apisauce > axios > form-data); same class as the PR2 form-data baseline (id 1109540). Fixed only by the Tier 3 Wave 3 migration off the older graph-cli lines. Re-evaluate after Wave 3 lands and when graph-cli upstream picks up the fix.",
-      "added": "2026-06-18",
-      "review": "2026-09-16"
-    },
-    {
       "id": 1120745,
       "ghsa": "GHSA-hmw2-7cc7-3qxx",
       "package": "form-data",
       "severity": "high",
-      "reason": "Surfaced 2026-06-18 — newly published advisory (same GHSA as id 1120743, different affected version range). Transitive of @graphprotocol/graph-cli 0.64.0 (request > form-data) in autonolas + autonolas-base only. Fixed only by the Tier 3 Wave 3 migration off graph-cli 0.64.0. Re-evaluate after Wave 3 lands.",
+      "reason": "Surfaced 2026-06-18 — newly published advisory. Transitive of @graphprotocol/graph-cli 0.64.0 in autonolas + autonolas-base only, by two paths: request > form-data 2.3.3 and sync-request > then-request > form-data 2.5.1. Patched in 2.5.6, which then-request (^2.2.0) allows; request (~2.3.2) needs a resolution outside its range or the Tier 3 Wave 3 migration off graph-cli 0.64.0. Re-evaluate after Wave 3 lands.",
       "added": "2026-06-18",
       "review": "2026-09-16"
     },
@@ -591,7 +582,7 @@
       "ghsa": "GHSA-mp2f-45pm-3cg9",
       "package": "decompress",
       "severity": "critical",
-      "reason": "Surfaced 2026-07 — newly published advisory (Zip Slip: archive extraction can create files/links outside the target directory). Transitive of @graphprotocol/graph-cli (graph-cli > decompress); decompress <=4.2.1 has no patched version (fix in <0.0.0). graph-cli uses decompress only at build/codegen time to unpack downloaded release archives — not on the subgraph runtime path. Fixed only when graph-cli upstream drops/replaces decompress / Tier 3 Wave 3. Re-evaluate then.",
+      "reason": "Surfaced 2026-07 — newly published advisory (Zip Slip: archive extraction can create files/links outside the target directory). Transitive of @graphprotocol/graph-cli (graph-cli > decompress); decompress <=4.2.1 has no patched version (fix in <0.0.0). graph-cli calls decompress only in `graph node`, to unpack a downloaded graph-node release; see 1253814. Re-review when graph-cli drops decompress or a fixed version ships.",
       "added": "2026-07-07",
       "review": "2026-10-05"
     },
@@ -691,15 +682,6 @@
       "package": "tar",
       "severity": "high",
       "reason": "Surfaced 2026-07 — newly published advisory (negative tar entry size causes infinite loop in archive replace). Transitive of @graphprotocol/graph-cli 0.64.0 (graph-cli > binary-install-raw > tar); only the autonolas/autonolas-base trees. Patched in >=7.5.18 but pinned by the legacy graph-cli line — no fix until graph-cli upstream picks up the patched version / Tier 3 Wave 3. Re-evaluate then.",
-      "added": "2026-07-30",
-      "review": "2026-10-28"
-    },
-    {
-      "id": 1123967,
-      "ghsa": "GHSA-gcfj-64vw-6mp9",
-      "package": "axios",
-      "severity": "high",
-      "reason": "Surfaced 2026-07 — newly published advisory (Node HTTP adapter can use an inherited proxy after interceptor config cloning). Transitive of @graphprotocol/graph-cli (graph-cli > gluegun > apisauce > axios); build-time CLI tooling only. Patched in >=1.18.0 but pinned by the graph-cli line — no fix until graph-cli upstream picks up the patched version / Tier 3 Wave 3. Re-evaluate then.",
       "added": "2026-07-30",
       "review": "2026-10-28"
     },
@@ -956,69 +938,6 @@
       "review": "2026-12-29"
     },
     {
-      "id": 1240603,
-      "ghsa": "GHSA-c29m-xwm3-cm6r",
-      "package": "axios",
-      "severity": "high",
-      "reason": "Newly surfaced audit advisory for axios <1.20.0 (ReDoS in data URL parsing can freeze the event loop), transitive of @graphprotocol/graph-cli in subgraph build tooling. It is not part of deployed squid runtime images. Keep tracked while validating a compatible upstream graph-cli/dependency-tree update; re-review this temporary exception.",
-      "added": "2026-09-30",
-      "review": "2026-12-29"
-    },
-    {
-      "id": 1240604,
-      "ghsa": "GHSA-mghh-pgcx-3jjj",
-      "package": "axios",
-      "severity": "high",
-      "reason": "Newly surfaced audit advisory for axios <1.20.0 (ReDoS in proxy host normalization), transitive of @graphprotocol/graph-cli in subgraph build tooling. It is not part of deployed squid runtime images. Keep tracked while validating a compatible upstream graph-cli/dependency-tree update; re-review this temporary exception.",
-      "added": "2026-09-30",
-      "review": "2026-12-29"
-    },
-    {
-      "id": 1240605,
-      "ghsa": "GHSA-x97p-jq2g-jp4f",
-      "package": "axios",
-      "severity": "high",
-      "reason": "Newly surfaced audit advisory for axios <1.20.0 (prototype pollution through toFormData options), transitive of @graphprotocol/graph-cli in subgraph build tooling. It is not part of deployed squid runtime images. Keep tracked while validating a compatible upstream graph-cli/dependency-tree update; re-review this temporary exception.",
-      "added": "2026-09-30",
-      "review": "2026-12-29"
-    },
-    {
-      "id": 1240607,
-      "ghsa": "GHSA-3pq3-5fj3-cg6v",
-      "package": "axios",
-      "severity": "high",
-      "reason": "Newly surfaced audit advisory for axios <1.20.0 (HTTP/2 adapter bypasses DNS lookup and proxy controls), transitive of @graphprotocol/graph-cli in subgraph build tooling. It is not part of deployed squid runtime images. Keep tracked while validating a compatible upstream graph-cli/dependency-tree update; re-review this temporary exception.",
-      "added": "2026-09-30",
-      "review": "2026-12-29"
-    },
-    {
-      "id": 1240608,
-      "ghsa": "GHSA-542g-h47m-68v8",
-      "package": "axios",
-      "severity": "high",
-      "reason": "Newly surfaced audit advisory for axios <1.20.0 (denial of service from an unhandled HTTP/2 session error), transitive of @graphprotocol/graph-cli in subgraph build tooling. It is not part of deployed squid runtime images. Keep tracked while validating a compatible upstream graph-cli/dependency-tree update; re-review this temporary exception.",
-      "added": "2026-09-30",
-      "review": "2026-12-29"
-    },
-    {
-      "id": 1240628,
-      "ghsa": "GHSA-m8m8-qj5v-23w3",
-      "package": "axios",
-      "severity": "high",
-      "reason": "Newly surfaced audit advisory for axios <1.20.0 (Node HTTP adapter prototype-pollution gadget can hijack request sockets), transitive of @graphprotocol/graph-cli in subgraph build tooling. Fixed in axios >=1.20.0; upstream graph-cli currently pins the vulnerable range. Not part of deployed squid runtime images. Re-review this temporary exception after the graph-cli dependency tree can be updated.",
-      "added": "2026-10-01",
-      "review": "2026-12-30"
-    },
-    {
-      "id": 1240634,
-      "ghsa": "GHSA-r4gj-5m52-g5wh",
-      "package": "axios",
-      "severity": "high",
-      "reason": "Newly surfaced audit advisory for axios <1.20.0 (fetch adapter does not enforce maxRedirects: 0, allowing redirect-based SSRF), transitive of @graphprotocol/graph-cli in subgraph build tooling. Fixed in axios >=1.20.0; upstream graph-cli currently pins the vulnerable range. Not part of deployed squid runtime images. Re-review this temporary exception after the graph-cli dependency tree can be updated.",
-      "added": "2026-10-01",
-      "review": "2026-12-30"
-    },
-    {
       "id": 1240992,
       "ghsa": "GHSA-vfj7-8cjw-p6xm",
       "package": "braces",
@@ -1145,7 +1064,7 @@
       "review": "2027-01-02"
     },
     {
-      "id": 1251643,
+      "id": 1253684,
       "ghsa": "GHSA-9239-v992-p74f",
       "package": "tar",
       "severity": "high",
@@ -1170,6 +1089,15 @@
       "reason": "Build-time only, legacy graph-cli 0.64.0 trees (subgraphs/autonolas, subgraphs/autonolas-base): graph-cli > binary-install-raw 0.0.13 > tar 6.1.13. node-tar uncapped linkpath drives quadratic getDirs in async path reservation, causing OOM DoS. Fixed only in tar >=8.0.0, two majors above the ^6.1.0 range binary-install-raw declares, so no in-range fix exists. Not reachable here: binary-install-raw 0.0.13 declares tar but never requires it (index.js loads only fs, path, child_process, axios and rimraf); it is used solely by `graph test` to download the matchstick binary, and CI runs no tests for these two trees. Re-review when Tier 3 Wave 3 moves these trees off graph-cli 0.64.0.",
       "added": "2026-12-09",
       "review": "2027-01-02"
+    },
+    {
+      "id": 1253814,
+      "ghsa": "GHSA-m5fg-qjq5-56fv",
+      "package": "decompress",
+      "severity": "high",
+      "reason": "Symlink creation during archive extraction, same package and path as 1122670 (graph-cli 0.98.1 > decompress). No patched version (fix in <0.0.0), and graph-cli 0.98.1 is the latest release. graph-cli calls decompress only in `graph node` (command-helpers/local-node.js), to unzip a graph-node release downloaded from GitHub; no script or workflow in this repo runs `graph node`, and codegen, build, test and deploy never extract archives with it. Re-review when graph-cli drops decompress or a fixed version ships.",
+      "added": "2026-12-24",
+      "review": "2027-03-24"
     }
   ]
 }

@@ -36,7 +36,7 @@ describe("PEARL_TRANSACTIONS_CHAIN", () => {
     expect(c.CHAIN.name).toBe("robinhood");
     expect(c.START_BLOCK).toBe(58_564_789);
     expect(c.CHAIN.portalDataset).toBe("https://portal.sqd.dev/datasets/robinhood-mainnet");
-    expect(c.CHAIN.defaultRpc).toBe("https://rpc-gate.autonolas.tech/robinhood-rpc/");
+    expect(c.CHAIN.defaultRpc).toBe("https://proxy.autonolas.tech/robinhood-rpc/");
     expect(c.SERVICE_REGISTRY_L2).toBe("0xe3607b00e75f6405248323a9417ff6b39b244b50");
     expect(c.SRTU).toBe("0x3d77596beb0f130a4415df3d2d8232b3d3d31e44");
     expect(c.STAKING_FACTORY).toBe("0x1bd1505b711fb58c54ca3712e6bef47a133892d9");
