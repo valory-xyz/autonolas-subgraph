@@ -25,8 +25,9 @@
 #       request); also the ingestion source when INGEST_SOURCE=rpc.
 #       Archive-capable preferred: price reads are pinned to the event's block
 #       and fall back to "latest" (logged) when the node cannot serve it.
-#       https://rpc-gate.autonolas.tech/robinhood-rpc/ is archive-capable; the
-#       official rpc.mainnet.chain.robinhood.com is pruned and rate-limited.
+#       The official rpc.mainnet.chain.robinhood.com is pruned and
+#       rate-limited, so it works only at the chain head; use an
+#       archive-capable RPC for anything beyond a smoke test.
 #     RPC_HTTP_FALLBACK  -> optional second endpoint for the Chainlink read.
 #     RPC_RATE_LIMIT     -> optional requests/second cap for RPC ingestion.
 #

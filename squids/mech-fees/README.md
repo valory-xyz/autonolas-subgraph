@@ -116,8 +116,11 @@ npx squid-graphql-server   # API on :4350, separate terminal
 ## Validating a deployment
 
 ```bash
-./scripts/verify-vs-chain.py http://localhost:4350/graphql https://rpc-gate.autonolas.tech/robinhood-rpc/
+./scripts/verify-vs-chain.py http://localhost:4350/graphql https://rpc.mainnet.chain.robinhood.com
 ```
+
+The public Robinhood RPC above is pruned, so it works only at the chain head.
+For anything beyond a smoke test, pass an archive-capable RPC instead.
 
 The script reads the squid's indexed block, pulls every tracker log up to
 it from RPC, and recomputes per model: fee-in count and raw sum, fee-out

@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 This is a monorepo of **The Graph subgraphs** for the Autonolas/Olas ecosystem. Each subgraph indexes on-chain events from Olas smart contracts across multiple EVM networks (Ethereum, Gnosis, Base, Polygon, Optimism, Arbitrum, Celo, Mode).
 
+New squids, and subgraphs hosted on our own graph node, go in this repo. Subgraphs hosted on The Graph Studio go in `autonolas-subgraph-studio`.
+
 ## Project Structure
 
 ```
