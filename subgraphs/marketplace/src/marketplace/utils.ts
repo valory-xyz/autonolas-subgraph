@@ -21,7 +21,6 @@ import {
   MechFixedPriceToken,
   MechNvmSubscriptionNative,
   MechNvmSubscriptionTokenUSDC,
-  ParsedRequestFile,
   ParsedDeliveryFile,
 } from '../../generated/templates';
 import { MechFixedPriceNative as MechFixedPriceNativeContract } from '../../generated/templates/MechFixedPriceNative/MechFixedPriceNative';
@@ -43,9 +42,10 @@ import {
 import { getFeeUnitFromMechFactory, convertFeeToUsd, calculateBaseNvmCreditsToUsd, calculateGnosisNvmCreditsToUsd } from './fee-utils';
 import {
   CTX_BASE_HASH,
-  CTX_REQUEST_ID,
   RequestPayload,
   parseRequestPayload,
+  queueRequestFile,
+  toDagPbCid,
 } from './request-metadata';
 import {
   CTX_DELIVER_ID,
@@ -444,10 +444,6 @@ export function getOrCreateDeliverForMarketplace(requestId: Bytes): DeliverForMa
   return marketplaceDeliver as DeliverForMarketplace;
 }
 
-function toIpfsHash(payload: Bytes): string {
-  return 'f01701220' + payload.toHexString().slice(2);
-}
-
 function readIpfsContent(route: string): Bytes | null {
   let metadataRoute = route + '/metadata.json';
   let metadataBytes = ipfs.cat(metadataRoute);
@@ -594,21 +590,20 @@ function attachRequestIpfs(
   requestId: Bytes,
   payload: Bytes,
   request: Request
-): string | null {
+): bool {
   if (payload.length !== 32) {
     log.warning('Request {} has payload of length {}, skipping IPFS parsing.', [
       requestId.toHexString(),
       payload.length.toString(),
     ]);
-    return null;
+    return false;
   }
 
-  let baseHash = toIpfsHash(payload);
   let marketplaceRequest = getOrCreateRequestToMarketplace(requestId);
   marketplaceRequest.ipfsHashBytes = payload;
   marketplaceRequest.request = request.id;
   marketplaceRequest.save();
-  return baseHash;
+  return true;
 }
 
 export function attachDeliverIpfs(
@@ -622,7 +617,7 @@ export function attachDeliverIpfs(
     return null;
   }
 
-  let baseHash = toIpfsHash(payload);
+  let baseHash = toDagPbCid(payload);
   deliver.ipfsHashBytes = payload;
   return baseHash;
 }
@@ -770,20 +765,11 @@ export function processOnChainRequest(args: OnChainRequestArgs): void {
   // non-blocking, so unreachable/abusive IPFS hashes (staking-reward farming) can no longer
   // stall the chain head — they just fail in the background and the request stays unenriched.
   // (Replaces the former synchronous `parseRequestIpfs` → ipfs.cat, which blocked per hash.)
-  let requestBaseHash = attachRequestIpfs(args.requestId, args.payload, request);
-  if (requestBaseHash === null) {
+  if (!attachRequestIpfs(args.requestId, args.payload, request)) {
     return;
   }
 
-  let ctx = new DataSourceContext();
-  ctx.setString(CTX_REQUEST_ID, request.id);
-  ctx.setString(CTX_BASE_HASH, requestBaseHash);
-  // Spawn on both the directory layout (<hash>/metadata.json) and the bare hash so legacy
-  // raw-file uploads are still enriched. For any given CID only one resolves to file content
-  // (a directory errors on a bare cat; a raw file has no metadata.json subpath); the other is
-  // a no-op via the idempotency guard in handleParsedRequest.
-  ParsedRequestFile.createWithContext(requestBaseHash + '/metadata.json', ctx);
-  ParsedRequestFile.createWithContext(requestBaseHash, ctx);
+  queueRequestFile(request.id, args.payload);
 }
 
 export function logRevokeRequest(mechAddress: Bytes, requestId: Bytes): void {
