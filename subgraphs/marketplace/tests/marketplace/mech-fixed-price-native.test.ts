@@ -71,6 +71,8 @@ describe("Mech Fixed Price Native Handler", () => {
 
       // Sender entity exists but counters are 0 (marketplace handler will update them)
       assert.fieldEquals("Sender", requestEvent.transaction.from.toHexString(), "totalMarketplaceRequests", "0")
+
+      assert.dataSourceExists("ParsedRequestFile", "f01551220" + data.toHexString().slice(2))
     })
 
   test("Delivery creates Deliver and DeliverForMarketplace entities", () => {

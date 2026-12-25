@@ -1,16 +1,8 @@
 specVersion: 1.2.0
-# v6.4.1 recovery graft from marketplace-gnosis-v6_4_0: paused at head
-# 41,657,978 (earliest retained 41,657,347). Block = head - 250 (graph-node's
-# default reorg threshold); must stay >= the base's earliest retained block
-# (prune: 300). Keep the base paused until the copy completes. File sources
-# are copied with their done_at, so on the base first clear done_at for file
-# sources done after 41,657,728 (base stays retired), then delete pending
-# ParsedRequestFile sources whose request has a ParsedRequest created at or
-# before the graft block 41,657,728, then keep one of each identical pending
-# source (README step 3).
+# NOT DEPLOYABLE: graft.block is a placeholder; see README "Gnosis deploy: graft from v6.4.1".
 graft:
-  base: QmU5eadudVqQoize55CeR1EARiW8ZkFj2BaGzjB7D8pLLX
-  block: 41657728
+  base: QmYXRZHr5pnuDtSjSU8ojATB9u86gwogrjVUa7azqtdscJ
+  block: 999999999
 indexerHints:
   prune: 300
 schema:
