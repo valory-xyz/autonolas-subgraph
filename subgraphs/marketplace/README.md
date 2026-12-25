@@ -222,66 +222,80 @@ Request/delivery IPFS metadata, including legacy Gnosis AgentMech events, is fet
 - `Global.totalPredictRequests` / `Sender.totalPredictRequests` are deprecated and no longer increment for either legacy or marketplace requests: background handlers cannot write `Global`/`Sender`. A graft preserves the old values as historical snapshots; new entities initialize them to zero. Compute prediction counts by paginating `parsedRequests(where: {questionTitle_not: ""})`, joining to `Request.sender` for per-sender counts. Counts reflect available metadata, not all on-chain requests.
 - `questionTitle` is extracted by matching the `With the given question "..."` prompt template (`src/marketplace/request-metadata.ts`). If the trader prompt template changes, `QUESTION_CLOSING_DELIMITERS` must be extended or new requests get `questionTitle: ""`.
 - Request/delivery metadata payloads that are not exactly 32 bytes (a raw IPFS digest) are skipped with a warning; the chain event and its counters are still indexed.
-- Legacy requests schedule both `CID/metadata.json` and `CID`, only the first time a request id is seen (legacy ids are `keccak(sender, data)`, so a sender re-posting the same data repeats the id; since v6.4.1 the repeat does not queue the sources again, which would insert the immutable `ParsedRequest` twice). This drops an old recovery path: a repeated id used to re-queue its sources, giving a second chance to fetch metadata whose first sources were deleted (e.g. by a cleanup job while the CID was slow); after a cleanup, such a request stays without a `ParsedRequest`. Legacy deliveries schedule only `CID/<full decimal requestId>` (the `/metadata.json` subpath never resolved on Gnosis and graph-node retries failing file sources forever, so v6.4.0 dropped it). Availability of one path does not cancel polling of the other. File-source backlog cleanup remains an operator concern; this change does not expire sources.
+- Each request queues **one** `ParsedRequestFile` source, on its raw CID `f01551220<digest>`, for both marketplace and legacy requests. Its context carries `fetch` = `raw`, and `handleParsedRequest` classifies the bytes it gets back (`src/marketplace/request-file-kind.ts`):
+  - JSON (a raw upload): parsed into `ParsedRequest`.
+  - A dag-pb folder with a link named exactly `metadata.json`: one follow-up source on `f01701220<digest>/metadata.json`.
+  - A dag-pb file node (UnixFS File or Raw): one follow-up source on `f01701220<digest>`.
+  - A dag-pb folder without `metadata.json`, a HAMT shard, a symlink or any other UnixFS type: nothing recorded, a warning logged.
+  - Anything else (raw non-JSON, or bytes that don't decode strictly as dag-pb/UnixFS): recorded with `content` = the bytes and `prompt`/`tool` = `[unhandled type]`.
 
-### Gnosis legacy-IPFS recovery graft
+  Follow-ups carry no `fetch` key and are parsed as metadata, as are sources without it copied by a graft from v6.4.1 or earlier. `ParsedRequest.hash` and the request's `ipfsHash` keep the `f01701220<digest>` form; the raw CID is only the fetch path. Requests indexed by v6.4.1 or earlier keep their old sources until a full resync.
+- **Known limit:** a request whose file can't be found on IPFS leaves at most one pending source, which graph-node retries forever. Nothing in the subgraph expires it, and the cleanup job does not remove it either, so the pending count still grows by one row per such request.
+- Legacy requests queue their source only the first time a request id is seen (legacy ids are `keccak(sender, data)`, so a sender re-posting the same data repeats the id; since v6.4.1 the repeat does not queue again, which would insert the immutable `ParsedRequest` twice). After a cleanup deletes a request's sources, that request stays without a `ParsedRequest`. Legacy deliveries schedule only `CID/<full decimal requestId>` (the `/metadata.json` subpath never resolved on Gnosis, so v6.4.0 dropped it).
+- Infra's file data source cleanup job (outside this repo) deletes done sources well below head. On Gnosis it also fetches pending `f01701220` sources by their raw CID and deletes those whose bytes don't match their path. It leaves raw CIDs (`f01551220`) alone, does not treat a raw source and its follow-up as twins, and skips files it can't fetch. It needs no change for one-source-per-request.
 
-`subgraph.gnosis.yaml` (v6.4.1) grafts from the v6.4.0 deployment
-`QmU5eadudVqQoize55CeR1EARiW8ZkFj2BaGzjB7D8pLLX` at block **41,657,728**.
-v6.4.0 is paused at head 41,657,978 (earliest retained 41,657,347); it first
-failed at 41,644,043 on a duplicate
-`ParsedRequest` insert: a repeated legacy request id queued the same request
-metadata sources again. v6.4.1 queues
-them only for the first occurrence of an id. Graph Node rejects a graft block
-within `ETHEREUM_REORG_THRESHOLD` (default 250) of the base head and below the
-base's earliest retained block (`prune: 300`), so the block is head − 250.
-(Earlier grafts: v6.4.0 from v6.3.1 `QmTYBZ…` at 39,999,545, after deleting
-the base's pending file sources; v6.3.0 from `QmZncnn5…` at 38,459,986.)
+### Gnosis deploy: graft from v6.4.1
 
-1. Keep the base deployment paused until the graft copy completes, so the
-   selected block does not age out of its retained history.
-2. Before deployment, confirm block 41,657,728 is still indexed, retained, and
-   canonical, and that the node's reorg threshold is ≤ 250. If the base
-   resumes, recheck the point.
-3. Before deployment, on the paused base, first set `done_at = NULL` in
-   `sgdNN."data_sources$"` for the `ParsedRequestFile`/`ParsedDeliveryFile` rows
-   (their `manifest_idx`) with `done_at > 41657728`. The graft copies `done_at`
-   as-is but entities only up to the graft block, so without this v6.4.1 never
-   refetches metadata that resolved in the base after it. The base must stay
-   retired afterwards (do not resume it). Then clean the base's pending
-   `ParsedRequestFile` sources, in this order: (a) delete those whose request
-   already has a `ParsedRequest` created at or before block 41,657,728 (the
-   graft block; entities from later base blocks are not copied);
-   (b) of the rest, keep only one of each identical source (same template,
-   path and context; keep the lowest causality region). A graft copies pending
-   sources, and two copies for one request id would both insert the immutable
-   `ParsedRequest` when the CID resolves, hitting the same duplicate insert in
-   v6.4.1; the new guard only stops new ones.
-4. Run `yarn graph codegen subgraph.gnosis.yaml`,
-   `yarn build`, `yarn test:manifests`, and the Matchstick tests.
-5. Confirm the deployed base schema is compatible and there is enough database
-   space for the copy. Deploy to a new version; grafting copies existing entities
-   and dynamic sources, and can temporarily add load to the shared database.
-6. Point infra's file data source cleanup job at v6.4.1 before it starts
-   indexing. The job is twin-based: it deletes a pending source once its twin
-   path (`CID` vs `CID/metadata.json`) is done, and deletes done sources well
-   below head. It does not filter by IPFS error, so it must never delete a
-   pending source by age alone (that can remove the resolvable twin before it
-   is fetched). Deleting done sources is safe from v6.4.1 on: a repeated request
-   id no longer requeues its sources. From 40M to head, requests add ~7M
-   never-resolving sources (legacy +3.9M, marketplace +3.35M), more than the
-   4.3M that stalled v6.3.1.
-7. Wait until v6.4.1 reaches chain head, then compare it with v6.2.0 at a
-   common block.
-   Verify chain counts, existing parsed metadata, and async enrichment of new
-   legacy requests/deliveries; only then switch the `marketplace-gnosis` proxy.
-   Prediction-counter consumers must use the derived counts described above.
+`subgraph.gnosis.yaml` grafts from v6.4.1,
+`QmYXRZHr5pnuDtSjSU8ojATB9u86gwogrjVUa7azqtdscJ` (`marketplace-gnosis-v6_4_1`).
+Its `graft.block` is the placeholder `999999999`, above any real head, which
+Graph Node rejects: the manifest cannot be deployed until infra sets the block
+in a deploy commit.
 
-Grafting does not retry metadata previously missed by the synchronous handler,
-discard existing pending sources, or cancel other deployments' polling. Update
-the cleanup job's schema targets for the new deployment separately. No Graph Node
-or shared database configuration changes are required for this mapping change.
-Remove `graft` and the `grafting` feature for a future intentional full replay.
+1. Deploy only after v6.4.1 has caught up with the chain and the
+   `marketplace-gnosis` proxy points to it.
+2. Before picking the block, pause v6.4.1 or raise its retained history
+   (infra's call). With `prune: 300` and the default reorg threshold of 250, a
+   block stays usable for only about 4–9 minutes on a running base. v6.4.1 is
+   serving the proxy, so a pause leaves consumers on stale data: resume it once
+   the copy has started (Graph Node does not prune a base while it is copied).
+3. Pick the block as v6.4.1's **own indexed head − 250**, not the chain head,
+   and set it in `subgraph.gnosis.yaml` in a deploy commit. Graph Node rejects a
+   block within `ETHEREUM_REORG_THRESHOLD` of the base head, but **not** one
+   below the base's earliest retained block: such a block deploys, and entity
+   versions already pruned from the base are silently missing from the copy.
+   Right before deploying, confirm the block is at or above v6.4.1's
+   `earliestBlock` in the indexing status.
+4. The graft copies `done_at` as is, but entities only up to `graft.block`, so
+   file sources v6.4.1 finished after that block arrive done with no entity.
+   Once the copy completes, pause the new deployment, clear `done_at` with the
+   query below on its own `sgdNN` schema, then resume it. Only clear rows whose
+   entity is missing: the new deployment can finish copied sources before it is
+   paused, and running one of those again inserts its immutable entity twice.
+   Never clear `done_at` on v6.4.1: it is the live base.
+
+   ```sql
+   -- :request_idx / :delivery_idx are the manifest_idx of
+   -- ParsedRequestFile / ParsedDeliveryFile in the new deployment
+   update sgdNN."data_sources$" ds set done_at = null
+   where ds.done_at > :graft_block
+     and lower(ds.block_range) <= :graft_block
+     and (
+       (ds.manifest_idx = :request_idx and not exists (
+         select 1 from sgdNN.parsed_request e
+         where e.id = ds.context->'requestId'->>'data'))
+       or
+       (ds.manifest_idx = :delivery_idx and not exists (
+         select 1 from sgdNN.parsed_delivery e
+         where e.id = decode(substr(ds.context->'deliverId'->>'data', 3), 'hex')))
+     );
+   ```
+5. Run `yarn graph codegen subgraph.gnosis.yaml`, `yarn build`,
+   `yarn test:manifests`, and the Matchstick tests. Confirm the base schema is
+   compatible and there is enough database space for the copy, then deploy to
+   a new version.
+6. Point infra's cleanup job at the new deployment too: the graft copies every
+   source still pending on v6.4.1, including the old two-source rows.
+7. Wait until the new version reaches chain head, compare it with v6.4.1 at a
+   common block, and check that new requests get their prompt and tool for both
+   a raw JSON upload and a folder upload with `metadata.json`, each with
+   `ParsedRequest.hash` = `f01701220<digest>`; only then switch the
+   `marketplace-gnosis` proxy.
+
+Grafting copies pending sources as they are: it does not retry metadata
+missed earlier or re-queue old requests on the raw CID. No Graph Node or shared
+database configuration changes are required for this mapping change. Remove
+`graft` and the `grafting` feature for a future intentional full replay.
 
 ### Query Semantics
 

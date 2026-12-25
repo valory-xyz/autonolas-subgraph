@@ -1,16 +1,21 @@
-import { Bytes, dataSource } from '@graphprotocol/graph-ts';
+import { Bytes, dataSource, log } from '@graphprotocol/graph-ts';
 
 import { ParsedRequest } from '../../generated/schema';
-import { CTX_BASE_HASH, CTX_REQUEST_ID, parseRequestPayload } from './request-metadata';
+import { METADATA_FILE_NAME, RequestFileKind, classifyRequestFile } from './request-file-kind';
+import {
+  CTX_BASE_HASH,
+  CTX_FETCH,
+  CTX_REQUEST_ID,
+  parseRequestPayload,
+  queueRequestFollowUp,
+} from './request-metadata';
 
 /**
- * Offchain file-data-source handler for a request's IPFS metadata.json.
+ * Offchain file-data-source handler for a request's IPFS metadata.
  *
- * Spawned by processOnChainRequest and legacy AgentMech request handlers via
- * `ParsedRequestFile.createWithContext(<baseHash>[/metadata.json], ctx)`. graph-node fetches
- * the file in the BACKGROUND, so an unavailable file does not block an individual chain
- * handler. Pending sources still consume resources and need operational backlog
- * management; this handler only runs when bytes are available.
+ * A source with `fetch` holds raw-CID bytes, classified before parsing (README "IPFS Metadata
+ * Is Asynchronous"). graph-node fetches in the BACKGROUND, so an unavailable file never
+ * blocks a chain handler.
  *
  * Runs in its own causality region: it may only write entities declared for this template
  * (ParsedRequest) and cannot touch chain entities (Global/Sender/Request). The former
@@ -20,13 +25,41 @@ import { CTX_BASE_HASH, CTX_REQUEST_ID, parseRequestPayload } from './request-me
  */
 export function handleParsedRequest(content: Bytes): void {
   let ctx = dataSource.context();
+  if (!ctx.isSet(CTX_REQUEST_ID) || !ctx.isSet(CTX_BASE_HASH)) {
+    log.error('ParsedRequestFile {} has no request context, skipping', [dataSource.stringParam()]);
+    return;
+  }
   let requestId = ctx.getString(CTX_REQUEST_ID);
   let baseHash = ctx.getString(CTX_BASE_HASH);
 
-  // Guard against a repeat invocation in this causality region. Sibling file
-  // sources are isolated; this does not cancel the alternate path's polling.
+  // Guard against a repeat invocation in this causality region.
   if (ParsedRequest.load(requestId) !== null) {
     return;
+  }
+
+  if (ctx.isSet(CTX_FETCH)) {
+    let kind = classifyRequestFile(content);
+    if (kind == RequestFileKind.FolderWithMetadata) {
+      queueRequestFollowUp(requestId, baseHash, baseHash + '/' + METADATA_FILE_NAME);
+      return;
+    }
+    if (kind == RequestFileKind.FileNode) {
+      queueRequestFollowUp(requestId, baseHash, baseHash);
+      return;
+    }
+    if (kind == RequestFileKind.Unsupported) {
+      log.warning('Request {} file {} is a dag-pb node without request metadata, skipping', [
+        requestId,
+        baseHash,
+      ]);
+      return;
+    }
+    if (kind == RequestFileKind.RawNonJson) {
+      log.info('Request {} file {} is not JSON and does not decode strictly as dag-pb/UnixFS, recording it as unhandled', [
+        requestId,
+        baseHash,
+      ]);
+    }
   }
 
   let payload = parseRequestPayload(content);

@@ -25,13 +25,9 @@ import {
   getOrCreateSender,
   getOrCreateRequestsPerAgentOnchain,
 } from './utils';
-import { ParsedRequestFile, ParsedDeliveryFile } from '../generated/templates';
-import { CTX_BASE_HASH, CTX_REQUEST_ID } from './marketplace/request-metadata';
+import { ParsedDeliveryFile } from '../generated/templates';
+import { CTX_BASE_HASH, queueRequestFile, toDagPbCid } from './marketplace/request-metadata';
 import { CTX_DELIVER_ID, CTX_DELIVER_REQUEST } from './marketplace/delivery-metadata';
-
-function getIpfsHash(data: Bytes): string {
-  return 'f01701220' + data.toHexString().slice(2);
-}
 
 function isIpfsDigest(data: Bytes): boolean {
   if (data.length === 32) return true;
@@ -43,14 +39,9 @@ function isIpfsDigest(data: Bytes): boolean {
   return false;
 }
 
-function queueRequestMetadata(requestId: string, data: Bytes, baseHash: string): void {
+function queueRequestMetadata(requestId: string, data: Bytes): void {
   if (!isIpfsDigest(data)) return;
-
-  let ctx = new DataSourceContext();
-  ctx.setString(CTX_REQUEST_ID, requestId);
-  ctx.setString(CTX_BASE_HASH, baseHash);
-  ParsedRequestFile.createWithContext(baseHash + '/metadata.json', ctx);
-  ParsedRequestFile.createWithContext(baseHash, ctx);
+  queueRequestFile(requestId, data);
 }
 
 function queueDeliveryMetadata(
@@ -115,7 +106,7 @@ export function handleRequest(event: RequestEvent): void {
   global.save();
 
   // Persist the IPFS reference without fetching content in this handler.
-  let ipfsHash = getIpfsHash(event.params.data);
+  let ipfsHash = toDagPbCid(event.params.data);
 
   let requestToMechId = event.params.requestId.toHexString();
   let requestToMech = new RequestToMech(requestToMechId);
@@ -158,11 +149,11 @@ export function handleRequest(event: RequestEvent): void {
 
   // File handlers cannot update Global/Sender.totalPredictRequests. Existing
   // grafted values are retained; derive new prediction counts from ParsedRequest.
-  // A repeated id carries the same data, so its metadata sources were already
-  // queued. Queueing them again would insert the immutable ParsedRequest twice
+  // A repeated id carries the same data, so its metadata source was already
+  // queued. Queueing it again would insert the immutable ParsedRequest twice
   // (file handlers cannot see each other's writes to deduplicate it).
   if (!isRepeatRequest) {
-    queueRequestMetadata(entity.id, event.params.data, ipfsHash);
+    queueRequestMetadata(entity.id, event.params.data);
   }
 }
 
@@ -180,7 +171,7 @@ export function handleDeliver(event: DeliverEvent): void {
   let entity = new Deliver(deliveryId);
   let mechDelivery = new DeliverForMech(deliveryId);
 
-  let ipfsHash = getIpfsHash(event.params.data);
+  let ipfsHash = toDagPbCid(event.params.data);
 
   mechDelivery.requestId = event.params.requestId.toHexString();
   mechDelivery.ipfsHash = ipfsHash;

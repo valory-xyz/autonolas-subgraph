@@ -41,8 +41,7 @@ describe("Describe agent-mech processing", () => {
         // act
         handleRequest(event)
 
-        assert.dataSourceExists("ParsedRequestFile", BASE_HASH + "/metadata.json")
-        assert.dataSourceExists("ParsedRequestFile", BASE_HASH)
+        assert.dataSourceExists("ParsedRequestFile", "f01551220" + DIGEST.slice(2))
         assert.entityCount("ParsedRequest", 0)
         assert.entityCount("RequestToMech", 1)
         assert.fieldEquals(
