@@ -238,9 +238,8 @@ Request/delivery IPFS metadata, including legacy Gnosis AgentMech events, is fet
 
 `subgraph.gnosis.yaml` grafts from v6.4.1,
 `QmYXRZHr5pnuDtSjSU8ojATB9u86gwogrjVUa7azqtdscJ` (`marketplace-gnosis-v6_4_1`).
-Its `graft.block` is the placeholder `999999999`, above any real head, which
-Graph Node rejects: the manifest cannot be deployed until infra sets the block
-in a deploy commit.
+Its `graft.block` is usable only while v6.4.1 still retains that block. If the
+check at the end of step 3 fails, pick a new block before deploying.
 
 1. Deploy only after v6.4.1 has caught up with the chain and the
    `marketplace-gnosis` proxy points to it.
